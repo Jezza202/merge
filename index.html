@@ -252,7 +252,7 @@ const itemData = [
     { name: "Omega", value: 1280000000, colour: "#00ffff" }
 ];
 
-const MAX_INVENTORY = 40; // ✅ 40 ITEM INVENTORY LIMIT!
+const MAX_INVENTORY = 100; // ✅ 100 ITEM INVENTORY LIMIT!
 
 // ========== AUTO SAVE & LOAD ==========
 function saveGame() {
@@ -444,9 +444,9 @@ function autoSell() {
     }
 }
 
-setInterval(autoMerge, 2000);
-setInterval(autoBuy, 2000);
-setInterval(autoSell, 2000);
+setInterval(autoMerge, 200);
+setInterval(autoBuy, 200);
+setInterval(autoSell, 200);
 
 updateUI();
 </script>
