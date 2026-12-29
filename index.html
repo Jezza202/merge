@@ -287,11 +287,11 @@ function saveGame() {
         dropsBalance: dropsBalance,
         adminBoost: adminBoost
     };
-    localStorage.setItem("mergeGameSave", JSON.stringify(saveData));
+    localStorage.setItem("mergeSave", JSON.stringify(saveData));
 }
 
 function loadGame() {
-    const saved = localStorage.getItem("mergeGameSave");
+    const saved = localStorage.getItem("mergeSave");
     if(saved) {
         const data = JSON.parse(saved);
         coins = data.coins;
