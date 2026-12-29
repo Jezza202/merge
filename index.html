@@ -201,7 +201,8 @@
                 <h3>🎒 Inventory</h3>
                 <div id="invList"></div>
             </div>
-            <div class="panel">
+            
+       <div class="panel">
     <h3>📊 Skill Menu</h3>
     <p>⭐ Level: <span id="playerLevel">1</span></p>
     <p>✨ XP: <span id="playerXP">0</span> / <span id="xpNeeded">100</span></p>
@@ -280,7 +281,7 @@ const itemData = [
     { name: "Eternity", value: 280000000, colour: "#f0f0f0" },
     { name: "Genesis", value: 600000000, colour: "#ff477e" },
     { name: "Omega", value: 1280000000, colour: "#00ffff" },
-{ name: "Nova", value: 2700000000, colour: "ff2288"  }
+    { name: "Nova", value: 2700000000, colour: "#ff2288"  }
 ];
 
 const MAX_INVENTORY = 100;
@@ -301,6 +302,15 @@ function calculateTotalXP() {
     })
     return totalXP;
 }
+
+function checkLevelUp() {
+    while(playerXP >= getXPForLevel(playerLevel)) {
+        playerXP -= getXPForLevel(playerLevel);
+        playerLevel++;
+        alert(`🎉 LEVEL UP! You are now Level ${playerLevel}!`);
+    }
+}
+
 
 
 function formatNumber(num) {
@@ -330,7 +340,7 @@ function saveGame() {
 }
 
 
-ffunction loadGame() {
+function loadGame() {
     const saved = localStorage.getItem("mergeSave");
     if(saved) {
         const data = JSON.parse(saved);
@@ -393,6 +403,7 @@ function updateUI() {
     renderItemIndex();
     populateSpawnDropdown();
     saveGame();
+
 }
 
 
@@ -503,7 +514,7 @@ function spawnAutoDrop() {
     function wipeData() {
     const confirmWipe = confirm("⚠️ WARNING! This will DELETE ALL your game progress! Are you sure?");
     if (confirmWipe) {
-        localStorage.removeItem("mergeGameSave");
+        localStorage.removeItem("mergeSave");
         coins = 10;
         inventory = [];
         dropsBalance = 0;
