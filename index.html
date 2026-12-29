@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ultimate Merge Game</title>
+    <title>MoonLight Merge Game</title>
     <style>
         * {
             margin: 0;
@@ -171,7 +171,7 @@
 </head>
 <body>
     <div class="container">
-        <h1>✨ Ultimate Merge Game ✨</h1>
+        <h1>✨MoonLight Merge Game ✨</h1>
 
         <div class="stats-bar">
             <div class="stat-card">💰 Coins: <span id="coins">0</span></div>
@@ -182,6 +182,11 @@
             <div class="panel">
                 <h3>🏪 Shop</h3>
                 <button class="buy-btn" onclick="buyItem()">Buy Basic Item (10 Coins)</button>
+<br><br>
+<imput class="bulk-buy-input" type="number" id="bulkAmount" value="5" min="1">
+<button class="buy-btn" onclick="bulkBuy()">Bulk Buy!</button>
+<div id="invSpaceDisplay" class="inventory-full"></div>
+<br><br>
                 <div id="invSpaceDisplay" class="inventory-full"></div>
                 <br><br>
                 <h3>🎒 Inventory</h3>
