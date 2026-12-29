@@ -276,6 +276,8 @@ const itemData = [
 ];
 
 const MAX_INVENTORY = 100;
+const MAX_COINS = 4000000000; // 4 Billion
+
 
 // ========== AUTO SAVE & LOAD ==========
 function saveGame() {
@@ -328,6 +330,7 @@ loadGame();
 let selectedItems = [];
 
 function updateUI() {
+    coins = Math.min(coins, MAX_COINS);
     document.getElementById("coins").innerText = coins;
     document.getElementById("dropsBalance").innerText = dropsBalance.toFixed(2);
     document.getElementById("invSpaceDisplay").innerText = `Inventory: ${inventory.length}/${MAX_INVENTORY}`;
