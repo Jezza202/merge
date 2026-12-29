@@ -201,6 +201,12 @@
                 <h3>🎒 Inventory</h3>
                 <div id="invList"></div>
             </div>
+            <div class="panel">
+    <h3>📊 Skill Menu</h3>
+    <p>⭐ Level: <span id="playerLevel">1</span></p>
+    <p>✨ XP: <span id="playerXP">0</span> / <span id="xpNeeded">100</span></p>
+</div>
+
 
             <div class="panel">
                 <h3>💎 Sell Your Drops</h3>
@@ -280,6 +286,23 @@ const itemData = [
 const MAX_INVENTORY = 100;
 const MAX_COINS = 4000000000; // 4 Billion
 
+let playerXP = 0;
+let playerLevel = 1;
+
+// XP needed for each level (you can change this formula!)
+function getXPForLevel(level) {
+    return Math.floor(100 * Math.pow(1.5, level - 1));
+}
+    
+function calculateTotalXP() {
+    let totalXP = 0;
+    inventory.forEach(itemLevel => {
+        totalXP += itemData[itemLevel].value / 10;
+    })
+    return totalXP;
+}
+
+
 function formatNumber(num) {
     if (num >= 1000000000) {
         return (num / 1000000000).toFixed(2) + "B";
@@ -299,26 +322,34 @@ function saveGame() {
         coins: coins,
         inventory: inventory,
         dropsBalance: dropsBalance,
-        adminBoost: adminBoost
+        adminBoost: adminBoost,
+        playerXP: playerXP,
+        playerLevel: playerLevel
     };
-    localStorage.setItem("mergeSave", JSON.stringify(saveData));
+    localStorage.setItem("mergeGameSave", JSON.stringify(saveData));
 }
 
-function loadGame() {
-    const saved = localStorage.getItem("mergeSave");
+
+ffunction loadGame() {
+    const saved = localStorage.getItem("mergeGameSave");
     if(saved) {
         const data = JSON.parse(saved);
-        coins = data.coins;
+        coins = Math.min(data.coins, MAX_COINS);
         inventory = data.inventory;
         dropsBalance = data.dropsBalance;
         adminBoost = data.adminBoost;
+        playerXP = data.playerXP;
+        playerLevel = data.playerLevel;
     } else {
         coins = 10;
         inventory = [];
         dropsBalance = 0;
         adminBoost = 1;
+        playerXP = 0;
+        playerLevel = 1;
     }
 }
+
 
 function renderItemIndex() {
     const indexDiv = document.getElementById("itemIndex");
@@ -345,14 +376,26 @@ let selectedItems = [];
 
 function updateUI() {
     coins = Math.min(coins, MAX_COINS);
+    
+    playerXP += calculateTotalXP() / 100;
+    checkLevelUp();
+    
     document.getElementById("coins").innerText = formatNumber(coins);
     document.getElementById("dropsBalance").innerText = dropsBalance.toFixed(2);
     document.getElementById("invSpaceDisplay").innerText = `Inventory: ${inventory.length}/${MAX_INVENTORY}`;
+    
+    // SKILL MENU DISPLAY
+    document.getElementById("playerLevel").innerText = playerLevel;
+    document.getElementById("playerXP").innerText = Math.floor(playerXP);
+    document.getElementById("xpNeeded").innerText = getXPForLevel(playerLevel);
+    
     renderInventory();
     renderItemIndex();
     populateSpawnDropdown();
     saveGame();
 }
+
+
 
 function renderInventory() {
     const invDiv = document.getElementById("invList");
