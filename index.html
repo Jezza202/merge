@@ -222,6 +222,8 @@
                         <br>
                         <select id="spawnItemSelect"></select>
                         <button class="admin-btn" onclick="adminSpawnItem()">Spawn Item!</button>
+                        
+                        <button class="admin-btn" onclick="wipeData()">WIPE ALL DATA</button>
 
                         <div class="toggle-row">
                             <label><input type="checkbox" id="autoMergeToggle"> Auto Merge</label>
@@ -414,6 +416,19 @@ function spawnAutoDrop() {
     dropsBalance += inventoryTotalValue / 20;
     updateUI();
 }
+    function wipeData() {
+    const confirmWipe = confirm("⚠️ WARNING! This will DELETE ALL your game progress! Are you sure?");
+    if (confirmWipe) {
+        localStorage.removeItem("mergeGameSave");
+        coins = 10;
+        inventory = [];
+        dropsBalance = 0;
+        adminBoost = 1;
+        selectedItems = [];
+        updateUI();
+    }
+}
+
 
 setInterval(spawnAutoDrop, 10000);
 
