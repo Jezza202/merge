@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MoonLight Merge Game</title>
+    <title>Ultimate Merge Game</title>
     <style>
         * {
             margin: 0;
@@ -127,12 +127,6 @@
             box-shadow: 0 10px 24px rgba(255,255,255,0.15);
         }
 
-        .item-0 { border-left: 5px solid #aaaaaa; }
-        .item-1 { border-left: 5px solid #cd7f32; }
-        .item-2 { border-left: 5px solid #c0c8d0; }
-        .item-3 { border-left: 5px solid #ffd700; }
-        .item-4 { border-left: 5px solid #b9f2ff; }
-
         .admin-panel {
             margin-top: 20px;
             padding: 20px;
@@ -162,6 +156,12 @@
             border-left: 5px solid;
         }
 
+        .inventory-full {
+            color: #ff6b6b;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
         @media (max-width: 900px) {
             .stats-bar, .grid-wrapper {
                 grid-template-columns: 1fr;
@@ -171,7 +171,7 @@
 </head>
 <body>
     <div class="container">
-        <h1>✨ MoonLight Merge Game ✨</h1>
+        <h1>✨ Ultimate Merge Game ✨</h1>
 
         <div class="stats-bar">
             <div class="stat-card">💰 Coins: <span id="coins">0</span></div>
@@ -182,6 +182,7 @@
             <div class="panel">
                 <h3>🏪 Shop</h3>
                 <button class="buy-btn" onclick="buyItem()">Buy Basic Item (10 Coins)</button>
+                <div id="invSpaceDisplay" class="inventory-full"></div>
                 <br><br>
                 <h3>🎒 Inventory</h3>
                 <div id="invList"></div>
@@ -222,13 +223,36 @@
     </div>
 
 <script>
+// ========== 25 TOTAL ITEMS! ==========
 const itemData = [
     { name: "Stone", value: 5, colour: "#aaaaaa" },
     { name: "Bronze", value: 15, colour: "#cd7f32" },
     { name: "Iron", value: 40, colour: "#c0c8d0" },
     { name: "Gold", value: 100, colour: "#ffd700" },
-    { name: "Diamond", value: 250, colour: "#b9f2ff" }
+    { name: "Diamond", value: 250, colour: "#b9f2ff" },
+    { name: "Emerald", value: 600, colour: "#50c878" },
+    { name: "Ruby", value: 1400, colour: "#e0115f" },
+    { name: "Sapphire", value: 3200, colour: "#0f52ba" },
+    { name: "Amethyst", value: 7000, colour: "#9966cc" },
+    { name: "Topaz", value: 15000, colour: "#ffc87c" },
+    { name: "Obsidian", value: 32000, colour: "#252525" },
+    { name: "Platinum", value: 68000, colour: "#e5e4e2" },
+    { name: "Titanium", value: 145000, colour: "#878681" },
+    { name: "Neon", value: 310000, colour: "#39ff14" },
+    { name: "Cosmic", value: 660000, colour: "#7b2cbf" },
+    { name: "Astral", value: 1400000, colour: "#00d4ff" },
+    { name: "Galactic", value: 3000000, colour: "#ff0054" },
+    { name: "Nebula", value: 6400000, colour: "#ff7d00" },
+    { name: "Supernova", value: 13700000, colour: "#ffd700" },
+    { name: "Black Hole", value: 29000000, colour: "#000000" },
+    { name: "Quantum", value: 62000000, colour: "#00ff9d" },
+    { name: "Infinity", value: 132000000, colour: "#ffffff" },
+    { name: "Eternity", value: 280000000, colour: "#f0f0f0" },
+    { name: "Genesis", value: 600000000, colour: "#ff477e" },
+    { name: "Omega", value: 1280000000, colour: "#00ffff" }
 ];
+
+const MAX_INVENTORY = 40; // ✅ 40 ITEM INVENTORY LIMIT!
 
 // ========== AUTO SAVE & LOAD ==========
 function saveGame() {
@@ -275,6 +299,7 @@ let selectedItems = [];
 function updateUI() {
     document.getElementById("coins").innerText = coins;
     document.getElementById("dropsBalance").innerText = dropsBalance.toFixed(2);
+    document.getElementById("invSpaceDisplay").innerText = `Inventory: ${inventory.length}/${MAX_INVENTORY}`;
     renderInventory();
     renderItemIndex();
     saveGame();
@@ -286,7 +311,7 @@ function renderInventory() {
     inventory.forEach((itemLevel, index) => {
         const isSelected = selectedItems.includes(index);
         invDiv.innerHTML += `
-            <div class="item item-${itemLevel} ${isSelected ? 'selected' : ''}" onclick="selectItem(${index})">
+            <div class="item ${isSelected ? 'selected' : ''}" onclick="selectItem(${index})">
                 ${itemData[itemLevel].name}
             </div>`;
     })
@@ -327,7 +352,7 @@ function selectItem(index) {
 }
 
 function buyItem() {
-    if(coins >= 10) {
+    if(coins >= 10 && inventory.length < MAX_INVENTORY) { // ✅ CHECKS INVENTORY SPACE!
         coins -= 10;
         inventory.push(0);
         updateUI();
@@ -403,7 +428,7 @@ function autoMerge() {
 
 function autoBuy() {
     if(document.getElementById("autoBuyToggle").checked) {
-        if(coins >= 10) {
+        if(coins >= 10 && inventory.length < MAX_INVENTORY) { // ✅ AUTO BUY ALSO CHECKS INVENTORY SPACE!
             coins -= 10;
             inventory.push(0);
             updateUI();
@@ -419,7 +444,7 @@ function autoSell() {
     }
 }
 
-setInterval(autoMerge, 200);
+setInterval(autoMerge, 2000);
 setInterval(autoBuy, 2000);
 setInterval(autoSell, 2000);
 
