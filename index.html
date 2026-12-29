@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Merge Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #243b55, #141e30);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 30px;
+            background: linear-gradient(90deg, #00f5a0, #00d9f5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(0, 245, 160, 0.2);
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            text-align: center;
+            font-size: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+        }
+
+        .grid-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 25px;
+        }
+
+        .panel {
+            background: rgba(255,255,255,0.07);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+        }
+
+        .panel h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #00f5a0;
+        }
+
+        .item {
+            display: inline-block;
+            padding: 16px 22px;
+            margin: 10px;
+            background: linear-gradient(145deg, #2c3e50, #1a252f);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            font-weight: 700;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+
+        .item:hover {
+            transform: translateY(-6px) scale(1.04);
+            box-shadow: 0 12px 30px rgba(0, 245, 160, 0.25);
+        }
+
+        .item.selected {
+            border: 2px solid #00f5a0;
+            box-shadow: 0 0 20px rgba(0, 245, 160, 0.6);
+            transform: scale(1.08);
+        }
+
+        button {
+            padding: 14px 26px;
+            font-size: 17px;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+
+        .buy-btn {
+            background: linear-gradient(145deg, #6c5ce7, #a29bfe);
+            color: white;
+        }
+
+        .sell-btn {
+            background: linear-gradient(145deg, #fd79a8, #e17055);
+            color: white;
+        }
+
+        .admin-btn {
+            background: linear-gradient(145deg, #fc5c65, #eb3b5a);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(255,255,255,0.15);
+        }
+
+        .item-0 { border-left: 5px solid #aaaaaa; }
+        .item-1 { border-left: 5px solid #cd7f32; }
+        .item-2 { border-left: 5px solid #c0c8d0; }
+        .item-3 { border-left: 5px solid #ffd700; }
+        .item-4 { border-left: 5px solid #b9f2ff; }
+
+        .admin-panel {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(252, 92, 101, 0.12);
+            border-radius: 20px;
+            border: 1px solid rgba(252, 92, 101, 0.35);
+        }
+
+        input {
+            padding: 10px;
+            border-radius: 12px;
+            border: none;
+            margin: 8px;
+            font-size: 15px;
+        }
+
+        .toggle-row {
+            margin: 14px 0;
+            font-size: 16px;
+        }
+
+        .index-item {
+            padding: 12px;
+            margin: 8px 0;
+            background: rgba(255,255,255,0.06);
+            border-radius: 14px;
+            border-left: 5px solid;
+        }
+
+        @media (max-width: 900px) {
+            .stats-bar, .grid-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ Ultimate Merge Game ✨</h1>
+
+        <div class="stats-bar">
+            <div class="stat-card">💰 Coins: <span id="coins">0</span></div>
+            <div class="stat-card">💎 Drops Balance: <span id="dropsBalance">0</span></div>
+        </div>
+
+        <div class="grid-wrapper">
+            <div class="panel">
+                <h3>🏪 Shop</h3>
+                <button class="buy-btn" onclick="buyItem()">Buy Basic Item (10 Coins)</button>
+                <br><br>
+                <h3>🎒 Inventory</h3>
+                <div id="invList"></div>
+            </div>
+
+            <div class="panel">
+                <h3>💎 Sell Your Drops</h3>
+                <button class="sell-btn" onclick="sellDrops()">Sell ALL Drops</button>
+
+                <br><br>
+                <button class="admin-btn" onclick="showAdminLogin()">🔐 Admin Login</button>
+                <div id="adminLoginBox" style="display:none; margin-top:15px;">
+                    <input type="password" id="adminPasswordInput" placeholder="Enter Admin Password">
+                    <button class="admin-btn" onclick="adminLogin()">Login</button>
+                </div>
+                <div id="adminPanelBox" class="admin-panel" style="display:none;">
+                    <h4>👑 ADMIN PANEL</h4>
+                    <input type="number" id="addCoinsInput" placeholder="Coins to add">
+                    <button class="admin-btn" onclick="adminAddCoins()">Add Coins!</button>
+
+                    <div class="toggle-row">
+                        <label><input type="checkbox" id="autoMergeToggle"> Auto Merge</label>
+                    </div>
+                    <div class="toggle-row">
+                        <label><input type="checkbox" id="autoBuyToggle"> Auto Buy</label>
+                    </div>
+                    <div class="toggle-row">
+                        <label><input type="checkbox" id="autoSellToggle"> Auto Sell</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>📖 Item Index</h3>
+                <div id="itemIndex"></div>
+            </div>
+        </div>
+    </div>
+
+<script>
+const itemData = [
+    { name: "Stone", value: 5, colour: "#aaaaaa" },
+    { name: "Bronze", value: 15, colour: "#cd7f32" },
+    { name: "Iron", value: 40, colour: "#c0c8d0" },
+    { name: "Gold", value: 100, colour: "#ffd700" },
+    { name: "Diamond", value: 250, colour: "#b9f2ff" }
+];
+
+// ========== AUTO SAVE & LOAD ==========
+function saveGame() {
+    const saveData = {
+        coins: coins,
+        inventory: inventory,
+        dropsBalance: dropsBalance,
+        adminBoost: adminBoost
+    };
+    localStorage.setItem("mergeGameSave", JSON.stringify(saveData));
+}
+
+function loadGame() {
+    const saved = localStorage.getItem("mergeGameSave");
+    if(saved) {
+        const data = JSON.parse(saved);
+        coins = data.coins;
+        inventory = data.inventory;
+        dropsBalance = data.dropsBalance;
+        adminBoost = data.adminBoost;
+    } else {
+        coins = 10;
+        inventory = [];
+        dropsBalance = 0;
+        adminBoost = 1;
+    }
+}
+
+function renderItemIndex() {
+    const indexDiv = document.getElementById("itemIndex");
+    indexDiv.innerHTML = "";
+    itemData.forEach((item, index) => {
+        indexDiv.innerHTML += `
+            <div class="index-item" style="border-left-color: ${item.colour}">
+                <strong>${item.name}</strong><br>
+                Value: ${item.value}
+            </div>`;
+    })
+}
+
+loadGame();
+let selectedItems = [];
+
+function updateUI() {
+    document.getElementById("coins").innerText = coins;
+    document.getElementById("dropsBalance").innerText = dropsBalance.toFixed(2);
+    renderInventory();
+    renderItemIndex();
+    saveGame();
+}
+
+function renderInventory() {
+    const invDiv = document.getElementById("invList");
+    invDiv.innerHTML = "";
+    inventory.forEach((itemLevel, index) => {
+        const isSelected = selectedItems.includes(index);
+        invDiv.innerHTML += `
+            <div class="item item-${itemLevel} ${isSelected ? 'selected' : ''}" onclick="selectItem(${index})">
+                ${itemData[itemLevel].name}
+            </div>`;
+    })
+}
+
+function selectItem(index) {
+    if(selectedItems.includes(index)) {
+        selectedItems = selectedItems.filter(i => i !== index);
+        updateUI();
+        return;
+    }
+
+    selectedItems.push(index);
+
+    if(selectedItems.length === 3) {
+        const i1 = inventory[selectedItems[0]];
+        const i2 = inventory[selectedItems[1]];
+        const i3 = inventory[selectedItems[2]];
+
+        if(i1 === i2 && i2 === i3) {
+            setTimeout(() => {
+                inventory.splice(selectedItems[2],1);
+                inventory.splice(selectedItems[1],1);
+                inventory.splice(selectedItems[0],1);
+                const newLevel = i1 + 1;
+                inventory.push(newLevel);
+
+                dropsBalance += itemData[newLevel].value;
+
+                selectedItems = [];
+                updateUI();
+            }, 450);
+        } else {
+            selectedItems = [];
+        }
+    }
+    updateUI();
+}
+
+function buyItem() {
+    if(coins >= 10) {
+        coins -= 10;
+        inventory.push(0);
+        updateUI();
+    }
+}
+
+function sellDrops() {
+    coins += dropsBalance * adminBoost;
+    dropsBalance = 0;
+    updateUI();
+}
+
+function spawnAutoDrop() {
+    let inventoryTotalValue = 0;
+    inventory.forEach(itemLevel => {
+        inventoryTotalValue += itemData[itemLevel].value;
+    })
+    dropsBalance += inventoryTotalValue / 20;
+    updateUI();
+}
+
+setInterval(spawnAutoDrop, 10000);
+
+// ========== ADMIN CODE ==========
+function showAdminLogin() {
+    document.getElementById("adminLoginBox").style.display = "block";
+}
+
+function adminLogin() {
+    const enteredPassword = document.getElementById("adminPasswordInput").value;
+    if(enteredPassword === "password") {
+        document.getElementById("adminLoginBox").style.display = "none";
+        document.getElementById("adminPanelBox").style.display = "block";
+        adminBoost = 1.10;
+        saveGame();
+    } else {
+        alert("❌ Wrong password!");
+    }
+}
+
+function adminAddCoins() {
+    const amount = Number(document.getElementById("addCoinsInput").value);
+    if(!isNaN(amount)) {
+        coins += amount;
+        updateUI();
+    }
+}
+
+// ========== AUTO MERGE, AUTO BUY & AUTO SELL ==========
+function autoMerge() {
+    if(document.getElementById("autoMergeToggle").checked) {
+        for(let level = 0; level < itemData.length; level++) {
+            let count = 0;
+            for(let i = 0; i < inventory.length; i++) {
+                if(inventory[i] === level) count++;
+            }
+            if(count >= 3) {
+                let removed = 0;
+                for(let i = inventory.length - 1; i >= 0 && removed < 3; i--) {
+                    if(inventory[i] === level) {
+                        inventory.splice(i, 1);
+                        removed++;
+                    }
+                }
+                inventory.push(level + 1);
+                dropsBalance += itemData[level + 1].value;
+                updateUI();
+                break;
+            }
+        }
+    }
+}
+
+function autoBuy() {
+    if(document.getElementById("autoBuyToggle").checked) {
+        if(coins >= 10) {
+            coins -= 10;
+            inventory.push(0);
+            updateUI();
+        }
+    }
+}
+
+function autoSell() {
+    if(document.getElementById("autoSellToggle").checked) {
+        if(dropsBalance > 0) {
+            sellDrops();
+        }
+    }
+}
+
+setInterval(autoMerge, 2000);
+setInterval(autoBuy, 2000);
+setInterval(autoSell, 2000);
+
+updateUI();
+</script>
+</body>
+</html>
