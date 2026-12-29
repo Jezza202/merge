@@ -194,6 +194,7 @@
                 <button class="buy-btn" onclick="buyItem()">Buy Basic Item (10 Coins)</button>
                 <br><br>
                 <input class="bulk-buy-input" type="number" id="bulkAmount" value="5" min="1">
+                <button class="buy-btn" onclick="tryStackedMerge()">Merge Selected Stack!</button>
                 <button class="buy-btn" onclick="bulkBuy()">Bulk Buy!</button>
                 <div id="invSpaceDisplay" class="inventory-full"></div>
                 <br><br>
@@ -356,14 +357,38 @@ function updateUI() {
 function renderInventory() {
     const invDiv = document.getElementById("invList");
     invDiv.innerHTML = "";
-    inventory.forEach((itemLevel, index) => {
-        const isSelected = selectedItems.includes(index);
+
+    // Count every item
+    let stackCount = {};
+    for(let i = 0; i < inventory.length; i++) {
+        let level = inventory[i];
+        if(stackCount[level]) {
+            stackCount[level]++;
+        } else {
+            stackCount[level] = 1;
+        }
+    }
+
+    // Draw each stacked item with its count!
+    for(let level in stackCount) {
+        const count = stackCount[level];
         invDiv.innerHTML += `
-            <div class="item ${isSelected ? 'selected' : ''}" onclick="selectItem(${index})">
-                ${itemData[itemLevel].name}
+            <div class="item" onclick="selectStackedItem(${level})">
+                ${itemData[level].name} <span style="color:#00f5a0">×${count}</span>
             </div>`;
-    })
+    }
 }
+let selectedStack = null;
+
+function selectStackedItem(level) {
+    if(selectedStack === level) {
+        selectedStack = null;
+    } else {
+        selectedStack = level;
+    }
+    updateUI();
+}
+
 
 function selectItem(index) {
     if(selectedItems.includes(index)) {
@@ -532,6 +557,31 @@ function autoSell() {
         }
     }
 }
+function tryStackedMerge() {
+    if(selectedStack === null) return;
+
+    let count = 0;
+    for(let i = 0; i < inventory.length; i++) {
+        if(inventory[i] === selectedStack) count++;
+    }
+
+    if(count >= 3) {
+        // Remove 3 of the selected item
+        let removed = 0;
+        for(let i = inventory.length - 1; i >= 0 && removed < 3; i--) {
+            if(inventory[i] === selectedStack) {
+                inventory.splice(i, 1);
+                removed++;
+            }
+        }
+        const newLevel = Number(selectedStack) + 1;
+        inventory.push(newLevel);
+        dropsBalance += itemData[newLevel].value;
+        selectedStack = null;
+        updateUI();
+    }
+}
+
 
 setInterval(autoMerge, 200);
 setInterval(autoBuy, 200);
