@@ -180,7 +180,17 @@
     </style>
 </head>
 <body>
-    <div class="container">
+    
+<!-- ========== START PAGE ========== -->
+<div id="startPage">
+    <h1>✨ MoonLight Merge Game ✨</h1>
+    <p>Merge items, earn XP, level up and become the best!</p>
+    <button class="buy-btn" id="startGameBtn">▶️ START GAME</button>
+</div>
+
+<!-- ========== MAIN GAME ========== -->
+<div id="gameContainer" class="container">
+
         <h1>✨ MoonLight Merge Game ✨</h1>
 
         <div class="stats-bar">
@@ -281,8 +291,19 @@ const itemData = [
     { name: "Eternity", value: 280000000, colour: "#f0f0f0" },
     { name: "Genesis", value: 600000000, colour: "#ff477e" },
     { name: "Omega", value: 1280000000, colour: "#00ffff" },
-    { name: "Nova", value: 2700000000, colour: "#ff2288"  }
+    { name: "Nova", value: 2700000000, colour: "#ff2288"  },
+    { name: "Stellar", value: 5500000000, colour: "#7080ff" },
+    { name: "Void", value: 11500000000, colour: "#0a0a1a" },
+    { name: "Prism", value: 24000000000, colour: "#ff00ff" },
+    { name: "Eclipse", value: 50000000000, colour: "#ffcc00" }
+
 ];
+
+document.getElementById("startGameBtn").onclick = function() {
+    document.getElementById("startPage").style.display = "none";
+    document.getElementById("gameContainer").style.display = "block";
+};
+
 
 const MAX_INVENTORY = 100;
 const MAX_COINS = 4000000000; // 4 Billion
