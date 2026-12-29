@@ -20,9 +20,9 @@
   h1{font-size:22px; letter-spacing:.5px; margin-bottom:10px; color:var(--gold);
      text-shadow:0 2px 8px rgba(255,209,102,.25)}
   #app{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; align-items:flex-start; max-width:1340px}
-  #world-wrap{position:relative; width:min(960px,96vw)}
+  #world-wrap{position:relative; width:100%; max-width:980px}
   canvas{
-    width:100%; display:block; border-radius:14px; border:2px solid var(--line);
+    width:100%; height:auto; display:block; border-radius:14px; border:2px solid var(--line);
     box-shadow:0 10px 30px rgba(0,0,0,.45); background:#79b35a; touch-action:none;
   }
   /* ================= Sidebar ================= */
@@ -103,14 +103,14 @@
   <h1>🛒 Merge Market</h1>
   <div id="app">
     <div id="world-wrap">
-      <canvas id="game" width="960" height="600"></canvas>
+      <canvas id="game" width="1200" height="720"></canvas>
       <button id="touchBuy" type="button"></button>
     </div>
     <aside>
       <div class="card">
         <div class="hud-row">
           <div><div class="gold" id="gold">0g</div><div class="income" id="income">+0.0g/s</div></div>
-          <div class="muted" id="hudHint">Walk onto a shop pad<br>and press <kbd>E</kbd></div>
+          <div class="muted" id="hudHint">Stand on a pad to<br>auto-buy · <kbd>E</kbd> manual</div>
         </div>
         <div class="bar" id="capBar"><div id="capFill"></div></div>
         <div id="capText">0 / 100 items</div>
@@ -140,8 +140,7 @@
         <div class="help">
           <b>Move (desktop):</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrow keys, or click a spot<br>
           <b>Move (touch):</b> drag anywhere on the field — a virtual stick appears; drag farther to walk faster<br>
-          <b>Buy (desktop):</b> stand on a coloured pad and press <kbd>E</kbd>, or click the pad while near it<br>
-          <b>Buy (touch):</b> tap a pad to auto-walk to it, then tap the big <b>BUY</b> button<br>
+          <b>Buy:</b> stand on a coloured pad and it <b>auto-buys</b> when affordable; press <kbd>E</kbd> (desktop) or the <b>BUY</b> button (touch) for a manual buy<br>
           <b>Merge:</b> collect 3 of the same item and they fuse into 1 better tier item automatically — it frees 2 inventory slots<br>
           <b>Earn:</b> walk over 💰 coins; every item also generates gold per second (better tiers earn more)
         </div>
@@ -176,16 +175,17 @@ const MAX_TIER  = 4;     // highest mergeable tier
 const CAPACITY  = 100;   // inventory holds 100 items total
 
 /* ---------- World layout ---------- */
-const W = 960, H = 600;
+const W = 1200, H = 720;
 const PADS = [
-  { family:"wood",  x:150, y:140 },
-  { family:"stone", x:810, y:140 },
-  { family:"berry", x:150, y:460 },
-  { family:"fish",  x:810, y:460 },
+  { family:"wood",  x:220, y:180 },
+  { family:"stone", x:980, y:180 },
+  { family:"berry", x:220, y:540 },
+  { family:"fish",  x:980, y:540 },
 ];
 const TREES = [
-  {x:330,y:225,r:26},{x:630,y:225,r:26},{x:330,y:385,r:26},
-  {x:630,y:385,r:26},{x:480,y:115,r:24},{x:480,y:490,r:24},
+  {x:430,y:290,r:28},{x:770,y:290,r:28},{x:430,y:470,r:28},
+  {x:770,y:470,r:28},{x:600,y:170,r:26},{x:600,y:560,r:26},
+  {x:300,y:380,r:26},{x:900,y:380,r:26},
 ];
 const FLOWERS = [];
 for (let i=0;i<70;i++) FLOWERS.push({ x:20+Math.random()*(W-40), y:20+Math.random()*(H-40),
@@ -198,11 +198,12 @@ const ctx = canvas.getContext("2d");
 /* ---------- Game state ---------- */
 let gold, inv, bought, coins, floaters, currentPad;
 let incomeAcc = 0, coinTimer = 0;
-const player = { x:W/2, y:H/2, r:14, speed:230, dir:0, bob:0 };
+const player = { x:W/2, y:H/2, r:14, speed:260, dir:0, bob:0 };
 const keys = {};
 const pointerTarget = { x:0, y:0, active:false };
 const isTouch = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
 let pendingPad = null;
+let autoBuyCd = 0, autoFailCd = 0;
 const stick = { active:false, id:null, ox:0, oy:0, kx:0, ky:0, dx:0, dy:0 };
 
 function resetGame(){
@@ -258,15 +259,15 @@ function autoMerge(){
 }
 
 /* ---------- Buying ---------- */
-function buy(pad){
+function buy(pad, quiet){
   if (totalCount() >= CAPACITY){
-    toast("🎒 Inventory full (100/100)! Merge items to free space.", "bad");
-    flashInv(); sfx("error"); return;
+    if (!quiet){ toast("🎒 Inventory full (100/100)! Merge items to free space.", "bad"); flashInv(); }
+    sfx("error"); return false;
   }
   const price = padPrice(pad.family);
   if (gold < price){
-    toast(`💸 Need ${price}g for ${FAMILIES[pad.family].tiers[0]} — you have ${Math.floor(gold)}g.`, "bad");
-    sfx("error"); return;
+    if (!quiet) toast(`💸 Need ${price}g for ${FAMILIES[pad.family].tiers[0]} — you have ${Math.floor(gold)}g.`, "bad");
+    sfx("error"); return false;
   }
   gold -= price;
   bought[pad.family] = (bought[pad.family]||0) + 1;
@@ -275,6 +276,7 @@ function buy(pad){
   floaters.push({ x:pad.x, y:pad.y-46, text:"-"+price+"g", life:1, color:"#ff8a8a" });
   autoMerge();
   renderInv(); updateHud();
+  return true;
 }
 
 /* ---------- Coins ---------- */
@@ -424,6 +426,17 @@ function update(dt){
   } else {
     tb.style.display = "none";
   }
+  // auto-buy while standing on a shop pad (throttled; failures reported occasionally)
+  autoBuyCd -= dt; autoFailCd -= dt;
+  if (currentPad && autoBuyCd <= 0){
+    const ok = buy(currentPad, true);
+    autoBuyCd = ok ? 0.55 : 0.9;
+    if (!ok && autoFailCd <= 0){
+      if (totalCount() >= CAPACITY) toast("🎒 Full — merge items to free space.", "bad");
+      else toast(`💸 Need ${padPrice(currentPad.family)}g — grab coins or wait for income.`, "bad");
+      autoFailCd = 2.5;
+    }
+  }
 
   // coins
   coinTimer += dt;
@@ -467,6 +480,19 @@ function draw(){
   }
   for (const f of FLOWERS){ ctx.fillStyle=f.c; ctx.beginPath(); ctx.arc(f.x,f.y,f.s,0,7); ctx.fill(); }
 
+  // on-screen balance: gold total + passive income badge (top-left)
+  const gLabel = "💰 " + Math.floor(gold) + "g";
+  const iLabel  = "+" + incomePerSec().toFixed(1) + "g/s";
+  ctx.font = "800 17px 'Baloo 2', sans-serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  const gw = ctx.measureText(gLabel).width + 26;
+  rr(14, 14, gw, 34, 17); ctx.fillStyle = "rgba(20,26,36,.84)"; ctx.fill();
+  ctx.fillStyle = "#ffd166"; ctx.fillText(gLabel, 27, 32);
+  const iw = ctx.measureText(iLabel).width + 22;
+  rr(14+gw+8, 14, iw, 34, 17); ctx.fillStyle = "rgba(20,26,36,.60)"; ctx.fill();
+  ctx.fillStyle = "#7ee787"; ctx.fillText(iLabel, 14+gw+8+11, 32);
+  ctx.textBaseline = "alphabetic";
+
   // shop pads
   for (const p of PADS){
     const fam = FAMILIES[p.family];
@@ -484,7 +510,7 @@ function draw(){
     ctx.font="700 12px 'Baloo 2', sans-serif"; ctx.fillStyle= near? "#ffd166":"#e8eef6";
     ctx.fillText("💰 "+padPrice(p.family)+"g", p.x, p.y+33);
     if (near){
-      const label = isTouch ? "Tap the BUY button below" : "[E] Buy "+fam.tiers[0]+" · "+padPrice(p.family)+"g";
+      const label = "Standing: auto-buy · " + (isTouch ? "BUY manual" : "[E] manual") + " · "+padPrice(p.family)+"g";
       ctx.font="700 13px 'Baloo 2', sans-serif";
       const tw = ctx.measureText(label).width+20;
       rr(p.x-tw/2, p.y-78, tw, 26, 10);
