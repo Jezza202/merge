@@ -278,6 +278,18 @@ const itemData = [
 const MAX_INVENTORY = 100;
 const MAX_COINS = 4000000000; // 4 Billion
 
+function formatNumber(num) {
+    if (num >= 1000000000) {
+        return (num / 1000000000).toFixed(2) + "B";
+    } else if (num >= 1000000) {
+        return (num / 1000000).toFixed(2) + "M";
+    } else if (num >= 1000) {
+        return (num / 1000).toFixed(2) + "K";
+    } else {
+        return num;
+    }
+}
+
 
 // ========== AUTO SAVE & LOAD ==========
 function saveGame() {
@@ -331,7 +343,7 @@ let selectedItems = [];
 
 function updateUI() {
     coins = Math.min(coins, MAX_COINS);
-    document.getElementById("coins").innerText = coins;
+    document.getElementById("coins").innerText = formatNumber(coins);
     document.getElementById("dropsBalance").innerText = dropsBalance.toFixed(2);
     document.getElementById("invSpaceDisplay").innerText = `Inventory: ${inventory.length}/${MAX_INVENTORY}`;
     renderInventory();
