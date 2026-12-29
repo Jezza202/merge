@@ -135,13 +135,7 @@
             border: 1px solid rgba(252, 92, 101, 0.35);
         }
 
-        .admin-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        input, select {
+        input {
             padding: 10px;
             border-radius: 12px;
             border: none;
@@ -168,10 +162,6 @@
             margin: 10px 0;
         }
 
-        .bulk-buy-input {
-            width: 80px;
-        }
-
         @media (max-width: 900px) {
             .stats-bar, .grid-wrapper {
                 grid-template-columns: 1fr;
@@ -192,9 +182,6 @@
             <div class="panel">
                 <h3>🏪 Shop</h3>
                 <button class="buy-btn" onclick="buyItem()">Buy Basic Item (10 Coins)</button>
-                <br><br>
-                <input class="bulk-buy-input" type="number" id="bulkAmount" value="5" min="1">
-                <button class="buy-btn" onclick="bulkBuy()">Bulk Buy!</button>
                 <div id="invSpaceDisplay" class="inventory-full"></div>
                 <br><br>
                 <h3>🎒 Inventory</h3>
@@ -212,26 +199,18 @@
                     <button class="admin-btn" onclick="adminLogin()">Login</button>
                 </div>
                 <div id="adminPanelBox" class="admin-panel" style="display:none;">
-                    <div class="admin-header">
-                        <h4>👑 ADMIN PANEL</h4>
-                        <button class="admin-btn" onclick="minimiseAdmin()">−</button>
-                    </div>
-                    <div id="adminContent">
-                        <input type="number" id="addCoinsInput" placeholder="Coins to add">
-                        <button class="admin-btn" onclick="adminAddCoins()">Add Coins!</button>
-                        <br>
-                        <select id="spawnItemSelect"></select>
-                        <button class="admin-btn" onclick="adminSpawnItem()">Spawn Item!</button>
+                    <h4>👑 ADMIN PANEL</h4>
+                    <input type="number" id="addCoinsInput" placeholder="Coins to add">
+                    <button class="admin-btn" onclick="adminAddCoins()">Add Coins!</button>
 
-                        <div class="toggle-row">
-                            <label><input type="checkbox" id="autoMergeToggle"> Auto Merge</label>
-                        </div>
-                        <div class="toggle-row">
-                            <label><input type="checkbox" id="autoBuyToggle"> Auto Buy</label>
-                        </div>
-                        <div class="toggle-row">
-                            <label><input type="checkbox" id="autoSellToggle"> Auto Sell</label>
-                        </div>
+                    <div class="toggle-row">
+                        <label><input type="checkbox" id="autoMergeToggle"> Auto Merge</label>
+                    </div>
+                    <div class="toggle-row">
+                        <label><input type="checkbox" id="autoBuyToggle"> Auto Buy</label>
+                    </div>
+                    <div class="toggle-row">
+                        <label><input type="checkbox" id="autoSellToggle"> Auto Sell</label>
                     </div>
                 </div>
             </div>
@@ -273,7 +252,7 @@ const itemData = [
     { name: "Omega", value: 1280000000, colour: "#00ffff" }
 ];
 
-const MAX_INVENTORY = 40;
+const MAX_INVENTORY = 40; // ✅ 40 ITEM INVENTORY LIMIT!
 
 // ========== AUTO SAVE & LOAD ==========
 function saveGame() {
@@ -314,14 +293,6 @@ function renderItemIndex() {
     })
 }
 
-function populateSpawnDropdown() {
-    const select = document.getElementById("spawnItemSelect");
-    select.innerHTML = "";
-    itemData.forEach((item, index) => {
-        select.innerHTML += `<option value="${index}">${item.name}</option>`;
-    })
-}
-
 loadGame();
 let selectedItems = [];
 
@@ -331,7 +302,6 @@ function updateUI() {
     document.getElementById("invSpaceDisplay").innerText = `Inventory: ${inventory.length}/${MAX_INVENTORY}`;
     renderInventory();
     renderItemIndex();
-    populateSpawnDropdown();
     saveGame();
 }
 
@@ -382,22 +352,11 @@ function selectItem(index) {
 }
 
 function buyItem() {
-    if(coins >= 10 && inventory.length < MAX_INVENTORY) {
+    if(coins >= 10 && inventory.length < MAX_INVENTORY) { // ✅ CHECKS INVENTORY SPACE!
         coins -= 10;
         inventory.push(0);
         updateUI();
     }
-}
-
-function bulkBuy() {
-    const amount = Number(document.getElementById("bulkAmount").value);
-    for(let i = 0; i < amount; i++) {
-        if(coins >= 10 && inventory.length < MAX_INVENTORY) {
-            coins -= 10;
-            inventory.push(0);
-        }
-    }
-    updateUI();
 }
 
 function sellDrops() {
@@ -434,27 +393,10 @@ function adminLogin() {
     }
 }
 
-function minimiseAdmin() {
-    const content = document.getElementById("adminContent");
-    if(content.style.display === "none") {
-        content.style.display = "block";
-    } else {
-        content.style.display = "none";
-    }
-}
-
 function adminAddCoins() {
     const amount = Number(document.getElementById("addCoinsInput").value);
     if(!isNaN(amount)) {
         coins += amount;
-        updateUI();
-    }
-}
-
-function adminSpawnItem() {
-    const selectedLevel = Number(document.getElementById("spawnItemSelect").value);
-    if(inventory.length < MAX_INVENTORY) {
-        inventory.push(selectedLevel);
         updateUI();
     }
 }
@@ -473,3 +415,40 @@ function autoMerge() {
                     if(inventory[i] === level) {
                         inventory.splice(i, 1);
                         removed++;
+                    }
+                }
+                inventory.push(level + 1);
+                dropsBalance += itemData[level + 1].value;
+                updateUI();
+                break;
+            }
+        }
+    }
+}
+
+function autoBuy() {
+    if(document.getElementById("autoBuyToggle").checked) {
+        if(coins >= 10 && inventory.length < MAX_INVENTORY) { // ✅ AUTO BUY ALSO CHECKS INVENTORY SPACE!
+            coins -= 10;
+            inventory.push(0);
+            updateUI();
+        }
+    }
+}
+
+function autoSell() {
+    if(document.getElementById("autoSellToggle").checked) {
+        if(dropsBalance > 0) {
+            sellDrops();
+        }
+    }
+}
+
+setInterval(autoMerge, 2000);
+setInterval(autoBuy, 2000);
+setInterval(autoSell, 2000);
+
+updateUI();
+</script>
+</body>
+</html>
