@@ -1,669 +1,572 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MoonLight Merge Game</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        body {
-            background: radial-gradient(circle at top, #243b55, #141e30);
-            color: #ffffff;
-            min-height: 100vh;
-            padding: 40px 20px;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        h1 {
-            text-align: center;
-            font-size: 48px;
-            margin-bottom: 30px;
-            background: linear-gradient(90deg, #00f5a0, #00d9f5);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            text-shadow: 0 0 30px rgba(0, 245, 160, 0.2);
-        }
-
-        .stats-bar {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 35px;
-        }
-
-        .stat-card {
-            text-align: center;
-            font-size: 30px;
-            padding: 20px;
-            background: rgba(255,255,255,0.07);
-            border-radius: 20px;
-            border: 1px solid rgba(255,255,255,0.15);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
-        }
-
-        .grid-wrapper {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 25px;
-        }
-
-        .panel {
-            background: rgba(255,255,255,0.07);
-            border-radius: 24px;
-            border: 1px solid rgba(255,255,255,0.15);
-            padding: 24px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
-        }
-
-        .panel h3 {
-            font-size: 24px;
-            margin-bottom: 20px;
-            color: #00f5a0;
-        }
-
-        .item {
-            display: inline-block;
-            padding: 16px 22px;
-            margin: 10px;
-            background: linear-gradient(145deg, #2c3e50, #1a252f);
-            border-radius: 16px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-            font-weight: 700;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
-        }
-
-        .item:hover {
-            transform: translateY(-6px) scale(1.04);
-            box-shadow: 0 12px 30px rgba(0, 245, 160, 0.25);
-        }
-
-        .item.selected {
-            border: 2px solid #00f5a0;
-            box-shadow: 0 0 20px rgba(0, 245, 160, 0.6);
-            transform: scale(1.08);
-        }
-
-        button {
-            padding: 14px 26px;
-            font-size: 17px;
-            border: none;
-            border-radius: 16px;
-            cursor: pointer;
-            font-weight: 700;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
-        }
-
-        .buy-btn {
-            background: linear-gradient(145deg, #6c5ce7, #a29bfe);
-            color: white;
-        }
-
-        .sell-btn {
-            background: linear-gradient(145deg, #fd79a8, #e17055);
-            color: white;
-        }
-
-        .admin-btn {
-            background: linear-gradient(145deg, #fc5c65, #eb3b5a);
-            color: white;
-        }
-
-        button:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 10px 24px rgba(255,255,255,0.15);
-        }
-
-        .admin-panel {
-            margin-top: 20px;
-            padding: 20px;
-            background: rgba(252, 92, 101, 0.12);
-            border-radius: 20px;
-            border: 1px solid rgba(252, 92, 101, 0.35);
-        }
-
-        .admin-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        input, select {
-            padding: 10px;
-            border-radius: 12px;
-            border: none;
-            margin: 8px;
-            font-size: 15px;
-        }
-
-        .toggle-row {
-            margin: 14px 0;
-            font-size: 16px;
-        }
-
-        .index-item {
-            padding: 12px;
-            margin: 8px 0;
-            background: rgba(255,255,255,0.06);
-            border-radius: 14px;
-            border-left: 5px solid;
-        }
-
-        .inventory-full {
-            color: #ff6b6b;
-            font-weight: bold;
-            margin: 10px 0;
-        }
-
-        .bulk-buy-input {
-            width: 80px;
-        }
-
-        @media (max-width: 900px) {
-            .stats-bar, .grid-wrapper {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Merge Market — Walk, Buy, Merge!</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+  :root{
+    --bg:#171e28; --panel:#222c3a; --panel2:#2a3546; --line:#3a4759;
+    --gold:#ffd166; --good:#7ee787; --bad:#ff7b72; --text:#e8eef6; --muted:#9fb0c3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"Baloo 2", "Segoe UI", system-ui, -apple-system, sans-serif;
+    display:flex; flex-direction:column; align-items:center; padding:14px;
+  }
+  h1{font-size:22px; letter-spacing:.5px; margin-bottom:10px; color:var(--gold);
+     text-shadow:0 2px 8px rgba(255,209,102,.25)}
+  #app{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; align-items:flex-start; max-width:1340px}
+  #world-wrap{position:relative; width:min(960px,96vw)}
+  canvas{
+    width:100%; display:block; border-radius:14px; border:2px solid var(--line);
+    box-shadow:0 10px 30px rgba(0,0,0,.45); background:#79b35a; touch-action:none;
+  }
+  /* ================= Sidebar ================= */
+  aside{width:340px; display:flex; flex-direction:column; gap:12px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px}
+  .hud-row{display:flex; justify-content:space-between; align-items:center; gap:10px}
+  .gold{font-size:26px; font-weight:800; color:var(--gold)}
+  .income{font-size:13px; color:var(--good); font-weight:600}
+  .muted{color:var(--muted); font-size:12px}
+  .bar{height:12px; background:#151c26; border-radius:8px; overflow:hidden; margin-top:6px}
+  .bar>div{height:100%; width:0%; border-radius:8px; background:var(--good); transition:width .25s}
+  .bar.full>div{background:var(--bad)}
+  #capText{font-size:13px; font-weight:700; margin-top:4px}
+  .btnrow{display:flex; gap:8px}
+  button{
+    flex:1; background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:10px; padding:8px 10px; font-family:inherit; font-weight:700; font-size:13px;
+    cursor:pointer;
+  }
+  button:hover{background:#334054}
+  /* inventory 10x10 */
+  #inv{display:grid; grid-template-columns:repeat(10,1fr); gap:3px}
+  .cell{aspect-ratio:1; background:#1b2430; border:1px solid #2b3646; border-radius:6px;
+        position:relative; display:flex; align-items:center; justify-content:center; min-width:0}
+  .cell .ic{font-size:15px; line-height:1}
+  .cell .cnt{position:absolute; bottom:0; right:2px; font-size:9px; font-weight:800; color:#fff; text-shadow:0 1px 2px #000}
+  .cell .stars{position:absolute; top:0; left:2px; font-size:7px; color:var(--gold); letter-spacing:-1px}
+  /* merge legend */
+  .legend{font-size:12px; display:flex; flex-direction:column; gap:5px}
+  .legend .f{display:flex; align-items:center; gap:6px}
+  .legend .chain{color:var(--muted); font-weight:600}
+  /* toasts */
+  #toasts{display:flex; flex-direction:column; gap:6px; min-height:0}
+  .toast{padding:7px 10px; border-radius:10px; font-size:13px; font-weight:600;
+         background:var(--panel2); border-left:4px solid var(--muted); animation:pop .18s ease}
+  .toast.good{border-left-color:var(--good)}
+  .toast.bad{border-left-color:var(--bad)}
+  .toast.fade{opacity:0; transition:opacity .4s}
+  @keyframes pop{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+  .help{font-size:12px; color:var(--muted); line-height:1.7}
+  .help b{color:var(--text)}
+  kbd{background:#151c26; border:1px solid var(--line); border-radius:5px; padding:1px 6px;
+      font-size:11px; font-family:inherit; color:var(--gold)}
+  /* ---- mobile / touch ---- */
+  #touchBuy{
+    display:none; position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
+    background:linear-gradient(180deg,#ffd166,#f0a92e); color:#4a2f00; border:none;
+    font-family:inherit; font-weight:800; font-size:17px; padding:13px 24px; border-radius:999px;
+    box-shadow:0 6px 18px rgba(0,0,0,.45); cursor:pointer; z-index:5; white-space:nowrap;
+  }
+  #touchBuy:active{ transform:translateX(-50%) scale(.95); }
+  @media (max-width:860px){
+    body{padding:8px}
+    #app{flex-direction:column; align-items:center}
+    aside{width:100%; max-width:620px}
+    h1{font-size:19px; margin-bottom:8px}
+    .cell .ic{font-size:13px}
+    #inv{gap:2px}
+  }
+</style>
 </head>
 <body>
-    
-<!-- ========== START PAGE ========== -->
-<div id="startPage">
-    <h1>✨ MoonLight Merge Game ✨</h1>
-    <p>Merge items, earn XP, level up and become the best!</p>
-    <button class="buy-btn" id="startGameBtn">▶️ START GAME</button>
-</div>
-
-<!-- ========== MAIN GAME ========== -->
-<div id="gameContainer" class="container">
-
-        <h1>✨ MoonLight Merge Game ✨</h1>
-
-        <div class="stats-bar">
-            <div class="stat-card">💰 Coins: <span id="coins">0</span></div>
-            <div class="stat-card">💎 Drops Balance: <span id="dropsBalance">0</span></div>
-        </div>
-
-        <div class="grid-wrapper">
-            <div class="panel">
-                <h3>🏪 Shop</h3>
-                <button class="buy-btn" onclick="buyItem()">Buy Basic Item (10 Coins)</button>
-                <br><br>
-                <input class="bulk-buy-input" type="number" id="bulkAmount" value="5" min="1">
-                <button class="buy-btn" onclick="tryStackedMerge()">Merge Selected Stack!</button>
-                <button class="buy-btn" onclick="bulkBuy()">Bulk Buy!</button>
-                <div id="invSpaceDisplay" class="inventory-full"></div>
-                <br><br>
-                <h3>🎒 Inventory</h3>
-                <div id="invList"></div>
-            </div>
-            
-       <div class="panel">
-    <h3>📊 Skill Menu</h3>
-    <p>⭐ Level: <span id="playerLevel">1</span></p>
-    <p>✨ XP: <span id="playerXP">0</span> / <span id="xpNeeded">100</span></p>
-</div>
-
-
-            <div class="panel">
-                <h3>💎 Sell Your Drops</h3>
-                <button class="sell-btn" onclick="sellDrops()">Sell ALL Drops</button>
-
-                <br><br>
-                <button class="admin-btn" onclick="showAdminLogin()">🔐 Admin Login</button>
-                <div id="adminLoginBox" style="display:none; margin-top:15px;">
-                    <input type="password" id="adminPasswordInput" placeholder="Enter Admin Password">
-                    <button class="admin-btn" onclick="adminLogin()">Login</button>
-                </div>
-                <div id="adminPanelBox" class="admin-panel" style="display:none;">
-                    <div class="admin-header">
-                        <h4>👑 ADMIN PANEL</h4>
-                        <button class="admin-btn" onclick="minimiseAdmin()">−</button>
-                    </div>
-                    <div id="adminContent">
-                        <input type="number" id="addCoinsInput" placeholder="Coins to add">
-                        <button class="admin-btn" onclick="adminAddCoins()">Add Coins!</button>
-                        <br>
-                        <select id="spawnItemSelect"></select>
-                        <button class="admin-btn" onclick="adminSpawnItem()">Spawn Item!</button>
-                        
-                        <button class="admin-btn" onclick="wipeData()">WIPE ALL DATA</button>
-
-                        <div class="toggle-row">
-                            <label><input type="checkbox" id="autoMergeToggle"> Auto Merge</label>
-                        </div>
-                        <div class="toggle-row">
-                            <label><input type="checkbox" id="autoBuyToggle"> Auto Buy</label>
-                        </div>
-                        <div class="toggle-row">
-                            <label><input type="checkbox" id="autoSellToggle"> Auto Sell</label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="panel">
-                <h3>📖 Item Index</h3>
-                <div id="itemIndex"></div>
-            </div>
-        </div>
+  <h1>🛒 Merge Market</h1>
+  <div id="app">
+    <div id="world-wrap">
+      <canvas id="game" width="960" height="600"></canvas>
+      <button id="touchBuy" type="button"></button>
     </div>
+    <aside>
+      <div class="card">
+        <div class="hud-row">
+          <div><div class="gold" id="gold">0g</div><div class="income" id="income">+0.0g/s</div></div>
+          <div class="muted" id="hudHint">Walk onto a shop pad<br>and press <kbd>E</kbd></div>
+        </div>
+        <div class="bar" id="capBar"><div id="capFill"></div></div>
+        <div id="capText">0 / 100 items</div>
+      </div>
+
+      <div class="card">
+        <div class="hud-row" style="margin-bottom:8px">
+          <strong style="font-size:14px">🎒 Inventory</strong>
+          <span class="muted">3 identical → auto-merge</span>
+        </div>
+        <div id="inv"></div>
+      </div>
+
+      <div class="card">
+        <strong style="font-size:13px;display:block;margin-bottom:6px">⛓ Merge chains</strong>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="card">
+        <div class="btnrow">
+          <button id="muteBtn">🔊 Sound: On</button>
+          <button id="resetBtn">🔄 Reset Game</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="help">
+          <b>Move:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys; on touch screens, tap a spot to walk there<br>
+          <b>Buy (desktop):</b> stand on a coloured pad and press <kbd>E</kbd>, or click the pad while near it<br>
+          <b>Buy (touch):</b> tap a pad to walk to it, then tap the big <b>BUY</b> button that appears<br>
+          <b>Merge:</b> collect 3 of the same item and they fuse into 1 better tier item automatically — it frees 2 inventory slots<br>
+          <b>Earn:</b> walk over 💰 coins; every item also generates gold per second (better tiers earn more)
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="toasts"></div>
+      </div>
+    </aside>
+  </div>
 
 <script>
-// ========== 26 TOTAL ITEMS! ==========
-const itemData = [
-    { name: "Stone", value: 5, colour: "#aaaaaa" },
-    { name: "Bronze", value: 15, colour: "#cd7f32" },
-    { name: "Iron", value: 40, colour: "#c0c8d0" },
-    { name: "Gold", value: 100, colour: "#ffd700" },
-    { name: "Diamond", value: 250, colour: "#b9f2ff" },
-    { name: "Emerald", value: 600, colour: "#50c878" },
-    { name: "Ruby", value: 1400, colour: "#e0115f" },
-    { name: "Sapphire", value: 3200, colour: "#0f52ba" },
-    { name: "Amethyst", value: 7000, colour: "#9966cc" },
-    { name: "Topaz", value: 15000, colour: "#ffc87c" },
-    { name: "Obsidian", value: 32000, colour: "#252525" },
-    { name: "Platinum", value: 68000, colour: "#e5e4e2" },
-    { name: "Titanium", value: 145000, colour: "#878681" },
-    { name: "Neon", value: 310000, colour: "#39ff14" },
-    { name: "Cosmic", value: 660000, colour: "#7b2cbf" },
-    { name: "Astral", value: 1400000, colour: "#00d4ff" },
-    { name: "Galactic", value: 3000000, colour: "#ff0054" },
-    { name: "Nebula", value: 6400000, colour: "#ff7d00" },
-    { name: "Supernova", value: 13700000, colour: "#ffd700" },
-    { name: "Black Hole", value: 29000000, colour: "#000000" },
-    { name: "Quantum", value: 62000000, colour: "#00ff9d" },
-    { name: "Infinity", value: 132000000, colour: "#ffffff" },
-    { name: "Eternity", value: 280000000, colour: "#f0f0f0" },
-    { name: "Genesis", value: 600000000, colour: "#ff477e" },
-    { name: "Omega", value: 1280000000, colour: "#00ffff" },
-    { name: "Nova", value: 2700000000, colour: "#ff2288"  },
-    { name: "Stellar", value: 5500000000, colour: "#7080ff" },
-    { name: "Void", value: 11500000000, colour: "#0a0a1a" },
-    { name: "Prism", value: 24000000000, colour: "#ff00ff" },
-    { name: "Eclipse", value: 50000000000, colour: "#ffcc00" }
+"use strict";
+/* ============================================================
+   Merge Market — top-down walk-around shop & merge game
+   HTML + vanilla JavaScript (single self-contained file)
+   ============================================================ */
 
-];
-
-document.getElementById("startGameBtn").onclick = function() {
-    document.getElementById("startPage").style.display = "none";
-    document.getElementById("gameContainer").style.display = "block";
+/* ---------- Data: item families & 4-tier merge chains ---------- */
+const FAMILIES = {
+  wood:  { icon:"🪵", base:10, income:2,  tiers:["Wood","Plank","Timber","Beam"],
+           colors:["#8d5a2b","#b07a45","#cf9860","#6e4218"] },
+  stone: { icon:"🪨", base:16, income:4,  tiers:["Stone","Brick","Block","Boulder"],
+           colors:["#9aa0a6","#c06a4e","#7d838a","#4f545a"] },
+  berry: { icon:"🍓", base:24, income:7,  tiers:["Berry","Berry Bowl","Berry Pie","Feast"],
+           colors:["#e05578","#f4a7c0","#d98324","#a83a1a"] },
+  fish:  { icon:"🐟", base:34, income:11, tiers:["Fish","Fillet","Dish","Banquet"],
+           colors:["#5dade2","#93cdf0","#f7dc6f","#e8965a"] },
 };
+const FAM_ORDER = ["wood","stone","berry","fish"];
+const MAX_TIER  = 4;     // highest mergeable tier
+const CAPACITY  = 100;   // inventory holds 100 items total
 
+/* ---------- World layout ---------- */
+const W = 960, H = 600;
+const PADS = [
+  { family:"wood",  x:150, y:140 },
+  { family:"stone", x:810, y:140 },
+  { family:"berry", x:150, y:460 },
+  { family:"fish",  x:810, y:460 },
+];
+const TREES = [
+  {x:330,y:225,r:26},{x:630,y:225,r:26},{x:330,y:385,r:26},
+  {x:630,y:385,r:26},{x:480,y:115,r:24},{x:480,y:490,r:24},
+];
+const FLOWERS = [];
+for (let i=0;i<70;i++) FLOWERS.push({ x:20+Math.random()*(W-40), y:20+Math.random()*(H-40),
+  c:["#ffd166","#ff8fa3","#ffffff","#c39bff"][i%4], s:2+Math.random()*2 });
 
-const MAX_INVENTORY = 100;
-const MAX_COINS = 4000000000; // 4 Billion
+/* ---------- Canvas ---------- */
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
 
-let playerXP = 0;
-let playerLevel = 1;
+/* ---------- Game state ---------- */
+let gold, inv, bought, coins, floaters, currentPad;
+let incomeAcc = 0, coinTimer = 0;
+const player = { x:W/2, y:H/2, r:14, speed:230, dir:0, bob:0 };
+const keys = {};
+const pointerTarget = { x:0, y:0, active:false };
+const isTouch = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
+let pendingPad = null;
 
-// XP needed for each level (you can change this formula!)
-function getXPForLevel(level) {
-    return Math.floor(100 * Math.pow(1.5, level - 1));
-}
-    
-function calculateTotalXP() {
-    let totalXP = 0;
-    inventory.forEach(itemLevel => {
-        totalXP += itemData[itemLevel].value / 10;
-    })
-    return totalXP;
-}
-
-function checkLevelUp() {
-    while(playerXP >= getXPForLevel(playerLevel)) {
-        playerXP -= getXPForLevel(playerLevel);
-        playerLevel++;
-        alert(`🎉 LEVEL UP! You are now Level ${playerLevel}!`);
-    }
-}
-
-
-
-function formatNumber(num) {
-    if (num >= 1000000000) {
-        return (num / 1000000000).toFixed(2) + "B";
-    } else if (num >= 1000000) {
-        return (num / 1000000).toFixed(2) + "M";
-    } else if (num >= 1000) {
-        return (num / 1000).toFixed(2) + "K";
-    } else {
-        return num;
-    }
-}
-
-
-// ========== AUTO SAVE & LOAD ==========
-function saveGame() {
-    const saveData = {
-        coins: coins,
-        inventory: inventory,
-        dropsBalance: dropsBalance,
-        adminBoost: adminBoost,
-        playerXP: playerXP,
-        playerLevel: playerLevel
-    };
-    localStorage.setItem("mergeSave", JSON.stringify(saveData));
+function resetGame(){
+  gold = 60;
+  inv = {};          // key "family:tier" -> count
+  bought = {};       // tier-1 purchases per family (drives price scaling)
+  coins = [];
+  floaters = [];
+  currentPad = null;
+  incomeAcc = 0; coinTimer = 0;
+  player.x = W/2; player.y = H/2;
+  for (let i=0;i<4;i++) spawnCoin(true);
+  renderInv(); updateHud();
+  toast("🏁 New game! Grab coins, then buy from the pads.", "good");
 }
 
-
-function loadGame() {
-    const saved = localStorage.getItem("mergeSave");
-    if(saved) {
-        const data = JSON.parse(saved);
-        coins = Math.min(data.coins, MAX_COINS);
-        inventory = data.inventory;
-        dropsBalance = data.dropsBalance;
-        adminBoost = data.adminBoost;
-        playerXP = data.playerXP;
-        playerLevel = data.playerLevel;
-    } else {
-        coins = 10;
-        inventory = [];
-        dropsBalance = 0;
-        adminBoost = 1;
-        playerXP = 0;
-        playerLevel = 1;
-    }
+/* ---------- Economy ---------- */
+const padPrice = f => Math.round(FAMILIES[f].base * Math.pow(1.13, bought[f]||0));
+const totalCount = () => Object.values(inv).reduce((a,b)=>a+b,0);
+function incomePerSec(){
+  let s = 0;
+  for (const k in inv){
+    const [f,t] = k.split(":");
+    s += FAMILIES[f].income * Math.pow(+t, 1.5) * inv[k];
+  }
+  return s;
 }
+function addItem(f, t, n){ inv[f+":"+t] = (inv[f+":"+t]||0) + n; }
 
-
-function renderItemIndex() {
-    const indexDiv = document.getElementById("itemIndex");
-    indexDiv.innerHTML = "";
-    itemData.forEach((item, index) => {
-        indexDiv.innerHTML += `
-            <div class="index-item" style="border-left-color: ${item.colour}">
-                <strong>${item.name}</strong><br>
-                Value: ${item.value}
-            </div>`;
-    })
-}
-
-function populateSpawnDropdown() {
-    const select = document.getElementById("spawnItemSelect");
-    select.innerHTML = "";
-    itemData.forEach((item, index) => {
-        select.innerHTML += `<option value="${index}">${item.name}</option>`;
-    })
-}
-
-loadGame();
-let selectedItems = [];
-
-function updateUI() {
-    coins = Math.min(coins, MAX_COINS);
-    
-    playerXP += calculateTotalXP() / 100;
-    checkLevelUp();
-    
-    document.getElementById("coins").innerText = formatNumber(coins);
-    document.getElementById("dropsBalance").innerText = dropsBalance.toFixed(2);
-    document.getElementById("invSpaceDisplay").innerText = `Inventory: ${inventory.length}/${MAX_INVENTORY}`;
-    
-    // SKILL MENU DISPLAY
-    document.getElementById("playerLevel").innerText = playerLevel;
-    document.getElementById("playerXP").innerText = Math.floor(playerXP);
-    document.getElementById("xpNeeded").innerText = getXPForLevel(playerLevel);
-    
-    renderInventory();
-    renderItemIndex();
-    populateSpawnDropdown();
-    saveGame();
-
-}
-
-
-
-function renderInventory() {
-    const invDiv = document.getElementById("invList");
-    invDiv.innerHTML = "";
-
-    // Count every item
-    let stackCount = {};
-    for(let i = 0; i < inventory.length; i++) {
-        let level = inventory[i];
-        if(stackCount[level]) {
-            stackCount[level]++;
-        } else {
-            stackCount[level] = 1;
+/* ---------- Auto merge: 3 of the same item -> 1 of next tier ---------- */
+function autoMerge(){
+  let changed = true;
+  while (changed){
+    changed = false;
+    outer:
+    for (const f of FAM_ORDER){
+      for (let t=1; t<MAX_TIER; t++){
+        const k = f+":"+t;
+        if ((inv[k]||0) >= 3){
+          inv[k] -= 3;
+          if (inv[k] <= 0) delete inv[k];
+          inv[f+":"+(t+1)] = (inv[f+":"+(t+1)]||0) + 1;
+          const from = FAMILIES[f].tiers[t-1], to = FAMILIES[f].tiers[t];
+          toast(`✨ 3 × ${from} merged → ${to}!`, "good");
+          floaters.push({ x:player.x, y:player.y-34, text:"+1 "+to, life:1.5, color:"#ffd166" });
+          sfx("merge");
+          changed = true;
+          break outer;           // restart scan so chains merge too
         }
+      }
     }
-
-    // Draw each stacked item with its count!
-    for(let level in stackCount) {
-        const count = stackCount[level];
-        invDiv.innerHTML += `
-            <div class="item" onclick="selectStackedItem(${level})">
-                ${itemData[level].name} <span style="color:#00f5a0">×${count}</span>
-            </div>`;
-    }
-}
-let selectedStack = null;
-
-function selectStackedItem(level) {
-    if(selectedStack === level) {
-        selectedStack = null;
-    } else {
-        selectedStack = level;
-    }
-    updateUI();
+  }
 }
 
+/* ---------- Buying ---------- */
+function buy(pad){
+  if (totalCount() >= CAPACITY){
+    toast("🎒 Inventory full (100/100)! Merge items to free space.", "bad");
+    flashInv(); sfx("error"); return;
+  }
+  const price = padPrice(pad.family);
+  if (gold < price){
+    toast(`💸 Need ${price}g for ${FAMILIES[pad.family].tiers[0]} — you have ${Math.floor(gold)}g.`, "bad");
+    sfx("error"); return;
+  }
+  gold -= price;
+  bought[pad.family] = (bought[pad.family]||0) + 1;
+  addItem(pad.family, 1, 1);
+  sfx("buy");
+  floaters.push({ x:pad.x, y:pad.y-46, text:"-"+price+"g", life:1, color:"#ff8a8a" });
+  autoMerge();
+  renderInv(); updateHud();
+}
 
-function selectItem(index) {
-    if(selectedItems.includes(index)) {
-        selectedItems = selectedItems.filter(i => i !== index);
-        updateUI();
-        return;
+/* ---------- Coins ---------- */
+function spawnCoin(anywhere){
+  let x, y, ok = false;
+  for (let tries=0; tries<25 && !ok; tries++){
+    x = 40 + Math.random()*(W-80); y = 40 + Math.random()*(H-80);
+    ok = !TREES.some(t=>Math.hypot(x-t.x,y-t.y) < t.r+24);
+  }
+  coins.push({ x, y, value: 3 + Math.floor(Math.random()*6), phase: Math.random()*6 });
+}
+
+/* ---------- Audio (tiny WebAudio blips) ---------- */
+let actx = null, muted = false;
+function beep(f, d=0.12, type="sine", vol=0.12, delay=0){
+  if (muted) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, actx.currentTime+delay);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+delay+d);
+    o.connect(g); g.connect(actx.destination);
+    o.start(actx.currentTime+delay); o.stop(actx.currentTime+delay+d+0.03);
+  }catch(e){}
+}
+function sfx(kind){
+  if (kind==="buy"){ beep(520,.09,"triangle",.14); beep(760,.10,"triangle",.10,.06); }
+  else if (kind==="coin"){ beep(880,.07,"square",.07); beep(1320,.09,"square",.05,.05); }
+  else if (kind==="merge"){ [523,659,784].forEach((f,i)=>beep(f,.14,"sine",.12,i*.07)); }
+  else if (kind==="error"){ beep(160,.18,"sawtooth",.09); }
+}
+
+/* ---------- Input ---------- */
+addEventListener("keydown", e=>{
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+  keys[e.code] = true;
+  if (e.code === "KeyE" && currentPad) buy(currentPad);
+});
+addEventListener("keyup", e=>{ keys[e.code] = false; });
+
+canvas.addEventListener("pointerdown", e=>{
+  unlockAudio();
+  e.preventDefault();
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX-r.left) * (canvas.width/r.width);
+  const y = (e.clientY-r.top)  * (canvas.height/r.height);
+  let best=null, bd=1e9;
+  for (const p of PADS){ const d=Math.hypot(x-p.x,y-p.y); if(d<bd){bd=d;best=p;} }
+  if (best && bd < 78){
+    // tapped a pad: buy now if standing on it, otherwise walk over and auto-buy on arrival
+    if (Math.hypot(player.x-best.x, player.y-best.y) < 82){ buy(best); pendingPad = null; }
+    else { pendingPad = best; pointerTarget.x = best.x; pointerTarget.y = best.y; pointerTarget.active = true; }
+    return;
+  }
+  pendingPad = null;
+  pointerTarget.x = x; pointerTarget.y = y; pointerTarget.active = true;
+});
+canvas.addEventListener("pointermove", e=>{
+  if (!pointerTarget.active) return;
+  const r = canvas.getBoundingClientRect();
+  pointerTarget.x = (e.clientX-r.left) * (canvas.width/r.width);
+  pointerTarget.y = (e.clientY-r.top)  * (canvas.height/r.height);
+});
+addEventListener("pointerup", ()=>{ pointerTarget.active = false; });
+function unlockAudio(){ if (actx && actx.state==="suspended") actx.resume(); }
+addEventListener("keydown", unlockAudio);
+
+/* ---------- Update ---------- */
+function update(dt){
+  // movement from keys
+  let dx=0, dy=0;
+  if (keys.KeyW||keys.ArrowUp)    dy-=1;
+  if (keys.KeyS||keys.ArrowDown)  dy+=1;
+  if (keys.KeyA||keys.ArrowLeft) dx-=1;
+  if (keys.KeyD||keys.ArrowRight) dx+=1;
+
+  if (dx||dy){
+    pointerTarget.active = false; pendingPad = null;
+    const len = Math.hypot(dx,dy); dx/=len; dy/=len;
+  } else if (pointerTarget.active){
+    const tx=pointerTarget.x-player.x, ty=pointerTarget.y-player.y;
+    const d=Math.hypot(tx,ty);
+    if (d > 8){ dx=tx/d; dy=ty/d; } else pointerTarget.active=false;
+  }
+
+  player.x += dx*player.speed*dt;
+  player.y += dy*player.speed*dt;
+  if (dx||dy){ player.dir = Math.atan2(dy,dx); player.bob += dt*10; }
+
+  // world bounds
+  player.x = Math.max(26, Math.min(W-26, player.x));
+  player.y = Math.max(26, Math.min(H-26, player.y));
+
+  // tree collisions (push out of circle)
+  for (const t of TREES){
+    const d = Math.hypot(player.x-t.x, player.y-t.y), min = t.r + player.r - 6;
+    if (d < min && d > 0){
+      const push = (min-d);
+      player.x += (player.x-t.x)/d*push;
+      player.y += (player.y-t.y)/d*push;
     }
+  }
 
-    selectedItems.push(index);
+  // nearest pad
+  currentPad = null;
+  for (const p of PADS){
+    if (Math.hypot(player.x-p.x, player.y-p.y) < 60){ currentPad = p; break; }
+  }
+  // touch: arrived at a tapped pad -> buy automatically
+  if (pendingPad && currentPad === pendingPad){ buy(pendingPad); pendingPad = null; pointerTarget.active = false; }
+  // touch BUY button: visibility + live label
+  const tb = document.getElementById("touchBuy");
+  if (isTouch && currentPad){
+    tb.style.display = "block";
+    tb.textContent = "🛒 Buy " + FAMILIES[currentPad.family].tiers[0] + " · " + padPrice(currentPad.family) + "g";
+  } else {
+    tb.style.display = "none";
+  }
 
-    if(selectedItems.length === 3) {
-        const i1 = inventory[selectedItems[0]];
-        const i2 = inventory[selectedItems[1]];
-        const i3 = inventory[selectedItems[2]];
-
-        if(i1 === i2 && i2 === i3) {
-            setTimeout(() => {
-                inventory.splice(selectedItems[2],1);
-                inventory.splice(selectedItems[1],1);
-                inventory.splice(selectedItems[0],1);
-                const newLevel = i1 + 1;
-                inventory.push(newLevel);
-
-                dropsBalance += itemData[newLevel].value;
-
-                selectedItems = [];
-                updateUI();
-            }, 450);
-        } else {
-            selectedItems = [];
-        }
+  // coins
+  coinTimer += dt;
+  if (coinTimer > 2.3 && coins.length < 6){ spawnCoin(); coinTimer = 0; }
+  coins = coins.filter(c=>{
+    if (Math.hypot(player.x-c.x, player.y-c.y) < 26){
+      gold += c.value;
+      sfx("coin");
+      floaters.push({ x:c.x, y:c.y-16, text:"+"+c.value+"g", life:1, color:"#7ee787" });
+      updateHud();
+      return false;
     }
-    updateUI();
+    return true;
+  });
+
+  // passive income (ticks 4× per second)
+  incomeAcc += dt;
+  if (incomeAcc >= 0.25){
+    gold += incomePerSec() * incomeAcc;
+    incomeAcc = 0;
+    updateHud();
+  }
+
+  // floaters
+  floaters = floaters.filter(f=>{ f.life -= dt; f.y -= 26*dt; return f.life > 0; });
 }
 
-function buyItem() {
-    if(coins >= 10 && inventory.length < MAX_INVENTORY) {
-        coins -= 10;
-        inventory.push(0);
-        updateUI();
+/* ---------- Draw ---------- */
+function rr(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function draw(){
+  // grass checker
+  ctx.fillStyle = "#79b35a"; ctx.fillRect(0,0,W,H);
+  for (let y=0;y<H;y+=48) for (let x=0;x<W;x+=48){
+    if (((x/48)+(y/48))%2===0){ ctx.fillStyle="rgba(0,0,0,.05)"; ctx.fillRect(x,y,48,48); }
+  }
+  for (const f of FLOWERS){ ctx.fillStyle=f.c; ctx.beginPath(); ctx.arc(f.x,f.y,f.s,0,7); ctx.fill(); }
+
+  // shop pads
+  for (const p of PADS){
+    const fam = FAMILIES[p.family];
+    const near = currentPad===p;
+    ctx.save();
+    if (near){ ctx.shadowColor = fam.colors[0]; ctx.shadowBlur = 22; }
+    rr(p.x-58, p.y-38, 116, 76, 14);
+    ctx.fillStyle = fam.colors[0]+"33"; ctx.fill();
+    ctx.lineWidth = near?4:2.5; ctx.strokeStyle = fam.colors[1]; ctx.stroke();
+    ctx.restore();
+    ctx.textAlign="center";
+    ctx.font="28px serif"; ctx.fillText(fam.icon, p.x, p.y-2);
+    ctx.font="700 13px 'Baloo 2', sans-serif"; ctx.fillStyle="#fff";
+    ctx.fillText(fam.tiers[0], p.x, p.y+18);
+    ctx.font="700 12px 'Baloo 2', sans-serif"; ctx.fillStyle= near? "#ffd166":"#e8eef6";
+    ctx.fillText("💰 "+padPrice(p.family)+"g", p.x, p.y+33);
+    if (near){
+      const label = isTouch ? "Tap the BUY button below" : "[E] Buy "+fam.tiers[0]+" · "+padPrice(p.family)+"g";
+      ctx.font="700 13px 'Baloo 2', sans-serif";
+      const tw = ctx.measureText(label).width+20;
+      rr(p.x-tw/2, p.y-78, tw, 26, 10);
+      ctx.fillStyle="rgba(20,26,36,.92)"; ctx.fill();
+      ctx.fillStyle="#ffd166"; ctx.fillText(label, p.x, p.y-60);
     }
+  }
+
+  // coins
+  for (const c of coins){
+    const bob = Math.sin(performance.now()/300 + c.phase)*3;
+    ctx.fillStyle="#f4b400"; ctx.beginPath(); ctx.arc(c.x, c.y+bob, 10, 0, 7); ctx.fill();
+    ctx.fillStyle="#ffd166"; ctx.beginPath(); ctx.arc(c.x, c.y+bob, 7, 0, 7); ctx.fill();
+    ctx.fillStyle="#a86f00"; ctx.font="800 11px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("$", c.x, c.y+bob+4);
+  }
+
+  // trees
+  for (const t of TREES){
+    ctx.fillStyle="#6b4226"; ctx.fillRect(t.x-4, t.y+6, 8, 14);
+    ctx.fillStyle="#3f8f3a"; ctx.beginPath(); ctx.arc(t.x,t.y,t.r,0,7); ctx.fill();
+    ctx.fillStyle="#57ad4f"; ctx.beginPath(); ctx.arc(t.x-7,t.y-6,t.r*0.55,0,7); ctx.fill();
+  }
+
+  // player
+  const bob = Math.sin(player.bob)*2;
+  ctx.fillStyle="rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(player.x, player.y+13, 12, 5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle="#ffcf9f"; ctx.beginPath(); ctx.arc(player.x, player.y-6+bob, 9, 0, 7); ctx.fill(); // head
+  ctx.fillStyle="#4d8dff"; rr(player.x-10, player.y+2+bob, 20, 14, 6); ctx.fill();          // body
+  ctx.fillStyle="#2b3a55";
+  const ex = Math.cos(player.dir)*2.5, ey = Math.sin(player.dir)*2.5;
+  ctx.beginPath(); ctx.arc(player.x-3+ex, player.y-8+bob+ey, 1.6, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(player.x+3+ex, player.y-8+bob+ey, 1.6, 0, 7); ctx.fill();
+
+  // floaters
+  for (const f of floaters){
+    ctx.globalAlpha = Math.max(0, Math.min(1, f.life));
+    ctx.font="800 14px 'Baloo 2', sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle=f.color; ctx.fillText(f.text, f.x, f.y);
+    ctx.globalAlpha = 1;
+  }
 }
 
-function bulkBuy() {
-    const amount = Number(document.getElementById("bulkAmount").value);
-    for(let i = 0; i < amount; i++) {
-        if(coins >= 10 && inventory.length < MAX_INVENTORY) {
-            coins -= 10;
-            inventory.push(0);
-        }
+/* ---------- HUD / DOM ---------- */
+const invEl = document.getElementById("inv");
+const cells = [];
+for (let i=0;i<CAPACITY;i++){
+  const d = document.createElement("div");
+  d.className = "cell";
+  invEl.appendChild(d); cells.push(d);
+}
+function renderInv(){
+  const entries = Object.entries(inv).map(([k,c])=>{
+    const [f,t] = k.split(":"); return { f, t:+t, c };
+  }).sort((a,b)=> FAM_ORDER.indexOf(a.f)-FAM_ORDER.indexOf(b.f) || a.t-b.t);
+
+  cells.forEach((cell,i)=>{
+    cell.innerHTML = ""; cell.style.background = ""; cell.title = "";
+    if (i < entries.length){
+      const e = entries[i], fam = FAMILIES[e.f];
+      cell.style.background = fam.colors[e.t-1] + "55";
+      cell.innerHTML =
+        `<span class="ic">${fam.icon}</span>` +
+        `<span class="stars">${"★".repeat(e.t)}</span>` +
+        `<span class="cnt">${e.c}</span>`;
+      cell.title = `${fam.tiers[e.t-1]} ×${e.c}  ·  ${(fam.income*Math.pow(e.t,1.5)*e.c).toFixed(1)}g/s`;
     }
-    updateUI();
+  });
+  const used = totalCount();
+  document.getElementById("capText").textContent = `${used} / ${CAPACITY} items`;
+  document.getElementById("capFill").style.width = (used/CAPACITY*100)+"%";
+  document.getElementById("capBar").classList.toggle("full", used >= CAPACITY);
+}
+function updateHud(){
+  document.getElementById("gold").textContent = Math.floor(gold)+"g";
+  document.getElementById("income").textContent = "+"+incomePerSec().toFixed(1)+"g/s";
+  renderInv();
+}
+function flashInv(){
+  const bar = document.getElementById("capBar");
+  bar.style.boxShadow = "0 0 12px var(--bad)";
+  setTimeout(()=>bar.style.boxShadow="", 450);
+}
+function toast(msg, type){
+  const box = document.getElementById("toasts");
+  const d = document.createElement("div");
+  d.className = "toast "+(type||""); d.textContent = msg;
+  box.prepend(d);
+  while (box.children.length > 5) box.lastChild.remove();
+  setTimeout(()=>{ d.classList.add("fade"); setTimeout(()=>d.remove(), 420); }, 2600);
 }
 
-function sellDrops() {
-    coins += dropsBalance * adminBoost;
-    dropsBalance = 0;
-    updateUI();
+/* merge legend */
+(function(){
+  const box = document.getElementById("legend");
+  for (const f of FAM_ORDER){
+    const fam = FAMILIES[f];
+    const row = document.createElement("div");
+    row.className = "f";
+    row.innerHTML = `<span>${fam.icon}</span><span class="chain">${fam.tiers.join(" → ")}</span>`;
+    box.appendChild(row);
+  }
+})();
+
+/* touch buy button */
+document.getElementById("touchBuy").addEventListener("click", ()=>{
+  if (currentPad){ buy(currentPad); pendingPad = null; }
+});
+if (isTouch){
+  document.getElementById("hudHint").innerHTML = "Walk onto a shop pad<br>then tap <b>BUY</b>";
 }
 
-function spawnAutoDrop() {
-    let inventoryTotalValue = 0;
-    inventory.forEach(itemLevel => {
-        inventoryTotalValue += itemData[itemLevel].value;
-    })
-    dropsBalance += inventoryTotalValue / 20;
-    updateUI();
+/* buttons */
+document.getElementById("muteBtn").addEventListener("click", function(){
+  muted = !muted;
+  this.textContent = muted ? "🔇 Sound: Off" : "🔊 Sound: On";
+});
+document.getElementById("resetBtn").addEventListener("click", resetGame);
+
+/* ---------- Main loop ---------- */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  update(dt); draw();
+  requestAnimationFrame(loop);
 }
-    function wipeData() {
-    const confirmWipe = confirm("⚠️ WARNING! This will DELETE ALL your game progress! Are you sure?");
-    if (confirmWipe) {
-        localStorage.removeItem("mergeSave");
-        coins = 10;
-        inventory = [];
-        dropsBalance = 0;
-        adminBoost = 1;
-        selectedItems = [];
-        updateUI();
-    }
-}
-
-
-setInterval(spawnAutoDrop, 10000);
-
-// ========== ADMIN CODE ==========
-function showAdminLogin() {
-    document.getElementById("adminLoginBox").style.display = "block";
-}
-
-function adminLogin() {
-    const enteredPassword = document.getElementById("adminPasswordInput").value;
-    if(enteredPassword === "password") {
-        document.getElementById("adminLoginBox").style.display = "none";
-        document.getElementById("adminPanelBox").style.display = "block";
-        adminBoost = 1.10;
-        saveGame();
-    } else {
-        alert("❌ Wrong password!");
-    }
-}
-
-function minimiseAdmin() {
-    const content = document.getElementById("adminContent");
-    if(content.style.display === "none") {
-        content.style.display = "block";
-    } else {
-        content.style.display = "none";
-    }
-}
-
-function adminAddCoins() {
-    const amount = Number(document.getElementById("addCoinsInput").value);
-    if(!isNaN(amount)) {
-        coins += amount;
-        updateUI();
-    }
-}
-
-function adminSpawnItem() {
-    const selectedLevel = Number(document.getElementById("spawnItemSelect").value);
-    if(inventory.length < MAX_INVENTORY) {
-        inventory.push(selectedLevel);
-        updateUI();
-    }
-}
-
-// ========== AUTO MERGE, AUTO BUY & AUTO SELL ==========
-function autoMerge() {
-    if(document.getElementById("autoMergeToggle").checked) {
-        for(let level = 0; level < itemData.length; level++) {
-            let count = 0;
-            for(let i = 0; i < inventory.length; i++) {
-                if(inventory[i] === level) count++;
-            }
-            if(count >= 3) {
-                let removed = 0;
-                for(let i = inventory.length - 1; i >= 0 && removed < 3; i--) {
-                    if(inventory[i] === level) {
-                        inventory.splice(i, 1);
-                        removed++;
-                    }
-                }
-                inventory.push(level + 1);
-                dropsBalance += itemData[level + 1].value;
-                updateUI();
-                break;
-            }
-        }
-    }
-}
-
-function autoBuy() {
-    if(document.getElementById("autoBuyToggle").checked) {
-        if(coins >= 10 && inventory.length < MAX_INVENTORY) { // ✅ AUTO BUY ALSO CHECKS INVENTORY SPACE!
-            coins -= 10;
-            inventory.push(0);
-            updateUI();
-        }
-    }
-}
-
-function autoSell() {
-    if(document.getElementById("autoSellToggle").checked) {
-        if(dropsBalance > 0) {
-            sellDrops();
-        }
-    }
-}
-function tryStackedMerge() {
-    if(selectedStack === null) return;
-
-    let count = 0;
-    for(let i = 0; i < inventory.length; i++) {
-        if(inventory[i] === selectedStack) count++;
-    }
-
-    if(count >= 3) {
-        // Remove 3 of the selected item
-        let removed = 0;
-        for(let i = inventory.length - 1; i >= 0 && removed < 3; i--) {
-            if(inventory[i] === selectedStack) {
-                inventory.splice(i, 1);
-                removed++;
-            }
-        }
-        const newLevel = Number(selectedStack) + 1;
-        inventory.push(newLevel);
-        dropsBalance += itemData[newLevel].value;
-        selectedStack = null;
-        updateUI();
-    }
-}
-
-
-setInterval(autoMerge, 200);
-setInterval(autoBuy, 200);
-setInterval(autoSell, 200);
-
-updateUI();
+resetGame();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
-
