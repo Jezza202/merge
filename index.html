@@ -222,6 +222,18 @@ function resetGame(){
 
 /* ---------- Economy ---------- */
 const padPrice = f => Math.round(FAMILIES[f].base * Math.pow(1.13, bought[f]||0));
+/* compact number format: 1234 -> 1.2k, 2_500_000 -> 2.5m, 3_000_000_000 -> 3b */
+function compact(v){ return Number.isInteger(v) ? String(v) : v.toFixed(1); }
+function fmt(n){
+  n = Math.floor(n);
+  const a = Math.abs(n);
+  if (a >= 1e12) return compact(n/1e12) + "t";
+  if (a >= 1e9)  return compact(n/1e9 ) + "b";
+  if (a >= 1e6)  return compact(n/1e6 ) + "m";
+  if (a >= 1e3)  return compact(n/1e3 ) + "k";
+  return String(n);
+}
+function fmtRate(v){ return v >= 1000 ? fmt(v) : v.toFixed(1); }
 const totalCount = () => Object.values(inv).reduce((a,b)=>a+b,0);
 function incomePerSec(){
   let s = 0;
@@ -266,14 +278,14 @@ function buy(pad, quiet){
   }
   const price = padPrice(pad.family);
   if (gold < price){
-    if (!quiet) toast(`💸 Need ${price}g for ${FAMILIES[pad.family].tiers[0]} — you have ${Math.floor(gold)}g.`, "bad");
+    if (!quiet) toast(`💸 Need ${fmt(price)}g for ${FAMILIES[pad.family].tiers[0]} — you have ${fmt(gold)}g.`, "bad");
     sfx("error"); return false;
   }
   gold -= price;
   bought[pad.family] = (bought[pad.family]||0) + 1;
   addItem(pad.family, 1, 1);
   sfx("buy");
-  floaters.push({ x:pad.x, y:pad.y-46, text:"-"+price+"g", life:1, color:"#ff8a8a" });
+  floaters.push({ x:pad.x, y:pad.y-46, text:"-"+fmt(price)+"g", life:1, color:"#ff8a8a" });
   autoMerge();
   renderInv(); updateHud();
   return true;
@@ -422,7 +434,7 @@ function update(dt){
   const tb = document.getElementById("touchBuy");
   if (isTouch && currentPad){
     tb.style.display = "block";
-    tb.textContent = "🛒 Buy " + FAMILIES[currentPad.family].tiers[0] + " · " + padPrice(currentPad.family) + "g";
+    tb.textContent = "🛒 Buy " + FAMILIES[currentPad.family].tiers[0] + " · " + fmt(padPrice(currentPad.family)) + "g";
   } else {
     tb.style.display = "none";
   }
@@ -433,7 +445,7 @@ function update(dt){
     autoBuyCd = ok ? 0.55 : 0.9;
     if (!ok && autoFailCd <= 0){
       if (totalCount() >= CAPACITY) toast("🎒 Full — merge items to free space.", "bad");
-      else toast(`💸 Need ${padPrice(currentPad.family)}g — grab coins or wait for income.`, "bad");
+      else toast(`💸 Need ${fmt(padPrice(currentPad.family))}g — grab coins or wait for income.`, "bad");
       autoFailCd = 2.5;
     }
   }
@@ -481,8 +493,8 @@ function draw(){
   for (const f of FLOWERS){ ctx.fillStyle=f.c; ctx.beginPath(); ctx.arc(f.x,f.y,f.s,0,7); ctx.fill(); }
 
   // on-screen balance: gold total + passive income badge (top-left)
-  const gLabel = "💰 " + Math.floor(gold) + "g";
-  const iLabel  = "+" + incomePerSec().toFixed(1) + "g/s";
+  const gLabel = "💰 " + fmt(gold) + "g";
+  const iLabel  = "+" + fmtRate(incomePerSec()) + "g/s";
   ctx.font = "800 17px 'Baloo 2', sans-serif";
   ctx.textAlign = "left"; ctx.textBaseline = "middle";
   const gw = ctx.measureText(gLabel).width + 26;
@@ -508,9 +520,9 @@ function draw(){
     ctx.font="700 13px 'Baloo 2', sans-serif"; ctx.fillStyle="#fff";
     ctx.fillText(fam.tiers[0], p.x, p.y+18);
     ctx.font="700 12px 'Baloo 2', sans-serif"; ctx.fillStyle= near? "#ffd166":"#e8eef6";
-    ctx.fillText("💰 "+padPrice(p.family)+"g", p.x, p.y+33);
+    ctx.fillText("💰 "+fmt(padPrice(p.family))+"g", p.x, p.y+33);
     if (near){
-      const label = "Standing: auto-buy · " + (isTouch ? "BUY manual" : "[E] manual") + " · "+padPrice(p.family)+"g";
+      const label = "Standing: auto-buy · " + (isTouch ? "BUY manual" : "[E] manual") + " · "+fmt(padPrice(p.family))+"g";
       ctx.font="700 13px 'Baloo 2', sans-serif";
       const tw = ctx.measureText(label).width+20;
       rr(p.x-tw/2, p.y-78, tw, 26, 10);
@@ -594,8 +606,8 @@ function renderInv(){
   document.getElementById("capBar").classList.toggle("full", used >= CAPACITY);
 }
 function updateHud(){
-  document.getElementById("gold").textContent = Math.floor(gold)+"g";
-  document.getElementById("income").textContent = "+"+incomePerSec().toFixed(1)+"g/s";
+  document.getElementById("gold").textContent = fmt(gold)+"g";
+  document.getElementById("income").textContent = "+"+fmtRate(incomePerSec())+"g/s";
   renderInv();
 }
 function flashInv(){
