@@ -66,6 +66,25 @@
   .help b{color:var(--text)}
   kbd{background:#151c26; border:1px solid var(--line); border-radius:5px; padding:1px 6px;
       font-size:11px; font-family:inherit; color:var(--gold)}
+  /* ---- collapsible dropdown panels ---- */
+  .card-head{display:flex; justify-content:space-between; align-items:center; gap:8px;
+     cursor:pointer; user-select:none; font-weight:700; font-size:14px}
+  .card-head .chev{color:var(--muted); transition:transform .2s; font-size:12px}
+  .collapsible:not(.open) .card-head .chev{transform:rotate(-90deg)}
+  .collapsible .card-body{margin-top:10px}
+  .collapsible:not(.open) .card-body{display:none}
+  /* upgrade shop rows */
+  .upg-row{display:flex; justify-content:space-between; align-items:center; gap:8px;
+     padding:7px 0; border-bottom:1px solid #2b3646}
+  .upg-row:last-child{border-bottom:none}
+  .upg-info{display:flex; flex-direction:column; gap:2px; min-width:0}
+  .upg-info b{font-size:13px}
+  .upg-info span{font-size:11px; color:var(--muted)}
+  .upg-btn{flex:0 0 auto; background:var(--gold); color:#4a2f00; font-weight:800;
+     font-size:12px; padding:6px 10px; border-radius:8px; border:none; cursor:pointer; font-family:inherit}
+  .upg-btn:hover:not(:disabled){filter:brightness(1.08)}
+  .upg-btn:disabled{background:#3a4759; color:var(--muted); cursor:default}
+
   /* ---- mobile / touch ---- */
   #touchBuy{
     display:none; position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
@@ -107,42 +126,54 @@
       <button id="touchBuy" type="button"></button>
     </div>
     <aside>
-      <div class="card">
-        <div class="hud-row">
-          <div><div class="gold" id="gold">0g</div><div class="income" id="income">+0.0g/s</div></div>
-          <div class="muted" id="hudHint">Stand on a pad to<br>auto-buy · <kbd>E</kbd> manual</div>
-        </div>
-        <div class="bar" id="capBar"><div id="capFill"></div></div>
-        <div id="capText">0 / 100 items</div>
-      </div>
-
-      <div class="card">
-        <div class="hud-row" style="margin-bottom:8px">
-          <strong style="font-size:14px">🎒 Inventory</strong>
-          <span class="muted">3 identical → auto-merge</span>
-        </div>
-        <div id="inv"></div>
-      </div>
-
-      <div class="card">
-        <strong style="font-size:13px;display:block;margin-bottom:6px">⛓ Merge chains</strong>
-        <div class="legend" id="legend"></div>
-      </div>
-
-      <div class="card">
-        <div class="btnrow">
-          <button id="muteBtn">🔊 Sound: On</button>
-          <button id="resetBtn">🔄 Reset Game</button>
+      <div class="card collapsible open">
+        <div class="card-head"><span>💰 Stats</span><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div class="hud-row">
+            <div><div class="gold" id="gold">0g</div><div class="income" id="income">+0.0g/s</div></div>
+            <div class="muted" id="hudHint">Stand on a pad to<br>auto-buy · <kbd>E</kbd> manual</div>
+          </div>
+          <div class="bar" id="capBar"><div id="capFill"></div></div>
+          <div id="capText">0 / 100 items</div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="help">
-          <b>Move (desktop):</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrow keys, or click a spot<br>
-          <b>Move (touch):</b> drag anywhere on the field — a virtual stick appears; drag farther to walk faster<br>
-          <b>Buy:</b> stand on a coloured pad and it <b>auto-buys</b> when affordable; press <kbd>E</kbd> (desktop) or the <b>BUY</b> button (touch) for a manual buy<br>
-          <b>Merge:</b> collect 3 of the same item and they fuse into 1 better tier item automatically — it frees 2 inventory slots<br>
-          <b>Earn:</b> walk over 💰 coins; every item also generates gold per second (better tiers earn more)
+      <div class="card collapsible open">
+        <div class="card-head"><span>⬆️ Upgrade Shop</span><span class="chev">▾</span></div>
+        <div class="card-body"><div id="upgList"></div></div>
+      </div>
+
+      <div class="card collapsible open">
+        <div class="card-head"><span>🎒 Inventory</span><span class="muted">3 identical → auto-merge</span><span class="chev">▾</span></div>
+        <div class="card-body"><div id="inv"></div></div>
+      </div>
+
+      <div class="card collapsible">
+        <div class="card-head"><span>⛓ Merge chains</span><span class="chev">▾</span></div>
+        <div class="card-body"><div class="legend" id="legend"></div></div>
+      </div>
+
+      <div class="card collapsible">
+        <div class="card-head"><span>⚙ Settings</span><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div class="btnrow">
+            <button id="muteBtn">🔊 Sound: On</button>
+            <button id="resetBtn">🔄 Reset Game</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card collapsible">
+        <div class="card-head"><span>❓ How to play</span><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div class="help">
+            <b>Move (desktop):</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrow keys, or click a spot<br>
+            <b>Move (touch):</b> drag anywhere on the field — a virtual stick appears; drag farther to walk faster<br>
+            <b>Buy:</b> stand on a coloured pad and it <b>auto-buys</b> when affordable; press <kbd>E</kbd> (desktop) or the <b>BUY</b> button (touch) for a manual buy<br>
+            <b>Merge:</b> collect 3 of the same item and they fuse into 1 better tier item automatically — it frees 2 inventory slots<br>
+            <b>Earn:</b> walk over 💰 coins; every item also generates gold per second (better tiers earn more)<br>
+            <b>Upgrades:</b> spend gold in the ⬆️ Upgrade Shop for speed, coin value, income, extra slots, faster auto-buy, and discounts
+          </div>
         </div>
       </div>
 
@@ -172,7 +203,26 @@ const FAMILIES = {
 };
 const FAM_ORDER = ["wood","stone","berry","fish"];
 const MAX_TIER  = 4;     // highest mergeable tier
-const CAPACITY  = 100;   // inventory holds 100 items total
+const CAPACITY  = 100;   // base inventory item limit
+
+/* ---------- Upgrade shop ---------- */
+const UPGRADES = [
+  { id:"speed",    icon:"🚀", name:"Move Speed",      desc:"+12% walk speed",            base:40,  growth:1.65, max:10 },
+  { id:"coin",     icon:"💰", name:"Coin Value",      desc:"+20% gold per coin",         base:50,  growth:1.70, max:10 },
+  { id:"income",   icon:"📈", name:"Income Rate",     desc:"+15% item gold/sec",         base:80,  growth:1.75, max:10 },
+  { id:"slots",    icon:"🎒", name:"Inventory Slots", desc:"+20 item capacity each",     base:120, growth:1.80, max:15 },
+  { id:"autobuy",  icon:"⚡", name:"Auto-buy Speed",  desc:"faster standing purchases",  base:100, growth:1.70, max:8  },
+  { id:"discount", icon:"🏷️", name:"Discount",        desc:"−8% shop prices each",       base:150, growth:1.80, max:8  },
+];
+let upg = {};
+const upgLvl    = id => upg[id] || 0;
+const upgCost   = u  => Math.round(u.base * Math.pow(u.growth, upgLvl(u.id)));
+const speedMul    = () => 1 + 0.12*upgLvl("speed");
+const coinMul     = () => 1 + 0.20*upgLvl("coin");
+const incomeMul   = () => 1 + 0.15*upgLvl("income");
+const discountMul = () => Math.pow(0.92, upgLvl("discount"));
+const maxCapacity = () => CAPACITY + 20*upgLvl("slots");
+const autoBuyRate = () => Math.max(0.12, 0.55*Math.pow(0.85, upgLvl("autobuy")));
 
 /* ---------- World layout ---------- */
 const W = 1200, H = 720;
@@ -221,7 +271,7 @@ function resetGame(){
 }
 
 /* ---------- Economy ---------- */
-const padPrice = f => Math.round(FAMILIES[f].base * Math.pow(1.13, bought[f]||0));
+const padPrice = f => Math.round(FAMILIES[f].base * Math.pow(1.13, bought[f]||0) * discountMul());
 /* compact number format: 1234 -> 1.2k, 2_500_000 -> 2.5m, 3_000_000_000 -> 3b */
 function compact(v){ return Number.isInteger(v) ? String(v) : v.toFixed(1); }
 function fmt(n){
@@ -241,7 +291,7 @@ function incomePerSec(){
     const [f,t] = k.split(":");
     s += FAMILIES[f].income * Math.pow(+t, 1.5) * inv[k];
   }
-  return s;
+  return s * incomeMul();
 }
 function addItem(f, t, n){ inv[f+":"+t] = (inv[f+":"+t]||0) + n; }
 
@@ -272,7 +322,7 @@ function autoMerge(){
 
 /* ---------- Buying ---------- */
 function buy(pad, quiet){
-  if (totalCount() >= CAPACITY){
+  if (totalCount() >= maxCapacity()){
     if (!quiet){ toast("🎒 Inventory full (100/100)! Merge items to free space.", "bad"); flashInv(); }
     sfx("error"); return false;
   }
@@ -298,7 +348,7 @@ function spawnCoin(anywhere){
     x = 40 + Math.random()*(W-80); y = 40 + Math.random()*(H-80);
     ok = !TREES.some(t=>Math.hypot(x-t.x,y-t.y) < t.r+24);
   }
-  coins.push({ x, y, value: 3 + Math.floor(Math.random()*6), phase: Math.random()*6 });
+  coins.push({ x, y, value: Math.round((3 + Math.floor(Math.random()*6)) * coinMul()), phase: Math.random()*6 });
 }
 
 /* ---------- Audio (tiny WebAudio blips) ---------- */
@@ -405,8 +455,8 @@ function update(dt){
     if (d > 20){ dx=tx/d; dy=ty/d; }
   }
 
-  player.x += dx*player.speed*mag*dt;
-  player.y += dy*player.speed*mag*dt;
+  player.x += dx*player.speed*speedMul()*mag*dt;
+  player.y += dy*player.speed*speedMul()*mag*dt;
   if (dx||dy){ player.dir = Math.atan2(dy,dx); player.bob += dt*10; }
 
   // world bounds
@@ -442,7 +492,7 @@ function update(dt){
   autoBuyCd -= dt; autoFailCd -= dt;
   if (currentPad && autoBuyCd <= 0){
     const ok = buy(currentPad, true);
-    autoBuyCd = ok ? 0.55 : 0.9;
+    autoBuyCd = ok ? autoBuyRate() : 0.9;
     if (!ok && autoFailCd <= 0){
       if (totalCount() >= CAPACITY) toast("🎒 Full — merge items to free space.", "bad");
       else toast(`💸 Need ${fmt(padPrice(currentPad.family))}g — grab coins or wait for income.`, "bad");
@@ -577,12 +627,16 @@ function draw(){
 
 /* ---------- HUD / DOM ---------- */
 const invEl = document.getElementById("inv");
-const cells = [];
-for (let i=0;i<CAPACITY;i++){
-  const d = document.createElement("div");
-  d.className = "cell";
-  invEl.appendChild(d); cells.push(d);
+let cells = [];
+function buildInvGrid(){
+  invEl.innerHTML = ""; cells = [];
+  for (let i=0;i<maxCapacity();i++){
+    const d = document.createElement("div");
+    d.className = "cell";
+    invEl.appendChild(d); cells.push(d);
+  }
 }
+buildInvGrid();
 function renderInv(){
   const entries = Object.entries(inv).map(([k,c])=>{
     const [f,t] = k.split(":"); return { f, t:+t, c };
@@ -600,15 +654,16 @@ function renderInv(){
       cell.title = `${fam.tiers[e.t-1]} ×${e.c}  ·  ${(fam.income*Math.pow(e.t,1.5)*e.c).toFixed(1)}g/s`;
     }
   });
-  const used = totalCount();
-  document.getElementById("capText").textContent = `${used} / ${CAPACITY} items`;
-  document.getElementById("capFill").style.width = (used/CAPACITY*100)+"%";
-  document.getElementById("capBar").classList.toggle("full", used >= CAPACITY);
+  const used = totalCount(), cap = maxCapacity();
+  document.getElementById("capText").textContent = `${used} / ${cap} items`;
+  document.getElementById("capFill").style.width = (used/cap*100)+"%";
+  document.getElementById("capBar").classList.toggle("full", used >= cap);
 }
 function updateHud(){
   document.getElementById("gold").textContent = fmt(gold)+"g";
   document.getElementById("income").textContent = "+"+fmtRate(incomePerSec())+"g/s";
   renderInv();
+  renderUpgrades();
 }
 function flashInv(){
   const bar = document.getElementById("capBar");
@@ -636,6 +691,35 @@ function toast(msg, type){
   }
 })();
 
+/* ---------- Upgrade shop UI ---------- */
+const upgList = document.getElementById("upgList");
+function renderUpgrades(){
+  upgList.innerHTML = "";
+  for (const u of UPGRADES){
+    const lvl = upgLvl(u.id), maxed = lvl >= u.max, cost = upgCost(u);
+    const row = document.createElement("div"); row.className = "upg-row";
+    row.innerHTML =
+      `<div class="upg-info"><b>${u.icon} ${u.name} <span>Lv ${lvl}/${u.max}</span></b>` +
+      `<span>${u.desc}</span></div>`;
+    const btn = document.createElement("button"); btn.className = "upg-btn";
+    btn.textContent = maxed ? "MAX" : fmt(cost)+"g";
+    btn.disabled = maxed || gold < cost;
+    btn.addEventListener("click", ()=>buyUpgrade(u.id));
+    row.appendChild(btn); upgList.appendChild(row);
+  }
+}
+function buyUpgrade(id){
+  const u = UPGRADES.find(x=>x.id===id);
+  const lvl = upgLvl(id);
+  if (lvl >= u.max) return;
+  const cost = upgCost(u);
+  if (gold < cost){ toast(`💸 ${u.name} needs ${fmt(cost)}g`, "bad"); sfx("error"); return; }
+  gold -= cost; upg[id] = lvl + 1; sfx("buy");
+  if (id === "slots") buildInvGrid();
+  toast(`⬆️ ${u.name} → Lv ${lvl+1}`, "good");
+  renderInv(); updateHud();
+}
+
 /* touch buy button */
 document.getElementById("touchBuy").addEventListener("click", ()=>{
   if (currentPad){ buy(currentPad); pendingPad = null; }
@@ -643,6 +727,11 @@ document.getElementById("touchBuy").addEventListener("click", ()=>{
 if (isTouch){
   document.getElementById("hudHint").innerHTML = "Drag to move;<br>tap a pad, then BUY";
 }
+
+/* dropdown (collapsible) panels */
+document.querySelectorAll(".collapsible .card-head").forEach(h=>{
+  h.addEventListener("click", ()=>h.parentElement.classList.toggle("open"));
+});
 
 /* buttons */
 document.getElementById("muteBtn").addEventListener("click", function(){
@@ -659,6 +748,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 resetGame();
+renderUpgrades();
 requestAnimationFrame(loop);
 </script>
 </body>
