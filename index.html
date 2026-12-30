@@ -20,7 +20,7 @@
   h1{font-size:22px; letter-spacing:.5px; margin-bottom:10px; color:var(--gold);
      text-shadow:0 2px 8px rgba(255,209,102,.25)}
   #app{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; align-items:flex-start; max-width:1340px}
-  #world-wrap{position:relative; width:100%; max-width:980px}
+#world-wrap{position:relative; width:100%; max-width:980px}
   canvas{
     width:100%; height:auto; display:block; border-radius:14px; border:2px solid var(--line);
     box-shadow:0 10px 30px rgba(0,0,0,.45); background:#79b35a; touch-action:none;
@@ -36,7 +36,7 @@
   .bar>div{height:100%; width:0%; border-radius:8px; background:var(--good); transition:width .25s}
   .bar.full>div{background:var(--bad)}
   #capText{font-size:13px; font-weight:700; margin-top:4px}
-  .btnrow{display:flex; gap:8px}
+.btnrow{display:flex; gap:8px}
   button{
     flex:1; background:var(--panel2); color:var(--text); border:1px solid var(--line);
     border-radius:10px; padding:8px 10px; font-family:inherit; font-weight:700; font-size:13px;
@@ -54,7 +54,7 @@
   .legend{font-size:12px; display:flex; flex-direction:column; gap:5px}
   .legend .f{display:flex; align-items:center; gap:6px}
   .legend .chain{color:var(--muted); font-weight:600}
-  /* toasts */
+/* toasts */
   #toasts{display:flex; flex-direction:column; gap:6px; min-height:0}
   .toast{padding:7px 10px; border-radius:10px; font-size:13px; font-weight:600;
          background:var(--panel2); border-left:4px solid var(--muted); animation:pop .18s ease}
@@ -70,7 +70,7 @@
   .card-head{display:flex; justify-content:space-between; align-items:center; gap:8px;
      cursor:pointer; user-select:none; font-weight:700; font-size:14px}
   .card-head .chev{color:var(--muted); transition:transform .2s; font-size:12px}
-  .collapsible:not(.open) .card-head .chev{transform:rotate(-90deg)}
+.collapsible:not(.open) .card-head .chev{transform:rotate(-90deg)}
   .collapsible .card-body{margin-top:10px}
   .collapsible:not(.open) .card-body{display:none}
   /* upgrade shop rows */
@@ -84,6 +84,10 @@
      font-size:12px; padding:6px 10px; border-radius:8px; border:none; cursor:pointer; font-family:inherit}
   .upg-btn:hover:not(:disabled){filter:brightness(1.08)}
   .upg-btn:disabled{background:#3a4759; color:var(--muted); cursor:default}
+  /* new year countdown */
+  .ny-count{font-size:23px; font-weight:800; color:var(--gold); text-align:center;
+     letter-spacing:1px; padding:6px 0 2px; font-variant-numeric:tabular-nums}
+.ny-sub{font-size:11px; color:var(--muted); text-align:center}
 
   /* ---- mobile / touch ---- */
   #touchBuy{
@@ -106,7 +110,7 @@
     body{padding:6px; align-items:stretch}
     h1{display:none}
     #app{flex-direction:row; align-items:stretch; gap:8px; width:100%}
-    #world-wrap{flex:1 1 auto; min-width:0; display:flex; align-items:center; justify-content:center}
+#world-wrap{flex:1 1 auto; min-width:0; display:flex; align-items:center; justify-content:center}
     canvas{width:auto; height:calc(100vh - 12px); max-width:100%}
     aside{width:250px; max-height:calc(100vh - 12px); overflow-y:auto; gap:8px}
     .card{padding:8px 10px}
@@ -132,9 +136,17 @@
           <div class="hud-row">
             <div><div class="gold" id="gold">0g</div><div class="income" id="income">+0.0g/s</div></div>
             <div class="muted" id="hudHint">Stand on a pad to<br>auto-buy · <kbd>E</kbd> manual</div>
-          </div>
+</div>
           <div class="bar" id="capBar"><div id="capFill"></div></div>
           <div id="capText">0 / 100 items</div>
+        </div>
+      </div>
+
+      <div class="card collapsible open">
+        <div class="card-head"><span>🎆 New Year Countdown (UK)</span><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div id="nyCount" class="ny-count">--d --:--:--</div>
+          <div class="ny-sub">Until 1 January 2027, 00:00 UK time (GMT)</div>
         </div>
       </div>
 
@@ -149,7 +161,7 @@
       </div>
 
       <div class="card collapsible">
-        <div class="card-head"><span>⛓ Merge chains</span><span class="chev">▾</span></div>
+<div class="card-head"><span>⛓ Merge chains</span><span class="chev">▾</span></div>
         <div class="card-body"><div class="legend" id="legend"></div></div>
       </div>
 
@@ -170,7 +182,7 @@
             <b>Move (desktop):</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrow keys, or click a spot<br>
             <b>Move (touch):</b> drag anywhere on the field — a virtual stick appears; drag farther to walk faster<br>
             <b>Buy:</b> stand on a coloured pad and it <b>auto-buys</b> when affordable; press <kbd>E</kbd> (desktop) or the <b>BUY</b> button (touch) for a manual buy<br>
-            <b>Merge:</b> collect 3 of the same item and they fuse into 1 better tier item automatically — it frees 2 inventory slots<br>
+<b>Merge:</b> collect 3 of the same item and they fuse into 1 better tier item automatically — it frees 2 inventory slots<br>
             <b>Earn:</b> walk over 💰 coins; every item also generates gold per second (better tiers earn more)<br>
             <b>Upgrades:</b> spend gold in the ⬆️ Upgrade Shop for speed, coin value, income, extra slots, faster auto-buy, and discounts
           </div>
@@ -194,7 +206,7 @@
 const FAMILIES = {
   wood:  { icon:"🪵", base:10, income:2,  tiers:["Wood","Plank","Timber","Beam"],
            colors:["#8d5a2b","#b07a45","#cf9860","#6e4218"] },
-  stone: { icon:"🪨", base:16, income:4,  tiers:["Stone","Brick","Block","Boulder"],
+stone: { icon:"🪨", base:16, income:4,  tiers:["Stone","Brick","Block","Boulder"],
            colors:["#9aa0a6","#c06a4e","#7d838a","#4f545a"] },
   berry: { icon:"🍓", base:24, income:7,  tiers:["Berry","Berry Bowl","Berry Pie","Feast"],
            colors:["#e05578","#f4a7c0","#d98324","#a83a1a"] },
@@ -210,7 +222,7 @@ const UPGRADES = [
   { id:"speed",    icon:"🚀", name:"Move Speed",      desc:"+12% walk speed",            base:40,  growth:1.65, max:10 },
   { id:"coin",     icon:"💰", name:"Coin Value",      desc:"+20% gold per coin",         base:50,  growth:1.70, max:10 },
   { id:"income",   icon:"📈", name:"Income Rate",     desc:"+15% item gold/sec",         base:80,  growth:1.75, max:10 },
-  { id:"slots",    icon:"🎒", name:"Inventory Slots", desc:"+20 item capacity each",     base:120, growth:1.80, max:15 },
+{ id:"slots",    icon:"🎒", name:"Inventory Slots", desc:"+20 item capacity each",     base:120, growth:1.80, max:15 },
   { id:"autobuy",  icon:"⚡", name:"Auto-buy Speed",  desc:"faster standing purchases",  base:100, growth:1.70, max:8  },
   { id:"discount", icon:"🏷️", name:"Discount",        desc:"−8% shop prices each",       base:150, growth:1.80, max:8  },
 ];
@@ -229,7 +241,7 @@ const W = 1200, H = 720;
 const PADS = [
   { family:"wood",  x:220, y:180 },
   { family:"stone", x:980, y:180 },
-  { family:"berry", x:220, y:540 },
+{ family:"berry", x:220, y:540 },
   { family:"fish",  x:980, y:540 },
 ];
 const TREES = [
@@ -255,7 +267,6 @@ const isTouch = matchMedia("(pointer: coarse)").matches || "ontouchstart" in win
 let pendingPad = null;
 let autoBuyCd = 0, autoFailCd = 0;
 const stick = { active:false, id:null, ox:0, oy:0, kx:0, ky:0, dx:0, dy:0 };
-
 function resetGame(){
   gold = 60;
   inv = {};          // key "family:tier" -> count
@@ -313,7 +324,7 @@ function autoMerge(){
           floaters.push({ x:player.x, y:player.y-34, text:"+1 "+to, life:1.5, color:"#ffd166" });
           sfx("merge");
           changed = true;
-          break outer;           // restart scan so chains merge too
+break outer;           // restart scan so chains merge too
         }
       }
     }
@@ -346,7 +357,7 @@ function spawnCoin(anywhere){
   let x, y, ok = false;
   for (let tries=0; tries<25 && !ok; tries++){
     x = 40 + Math.random()*(W-80); y = 40 + Math.random()*(H-80);
-    ok = !TREES.some(t=>Math.hypot(x-t.x,y-t.y) < t.r+24);
+ok = !TREES.some(t=>Math.hypot(x-t.x,y-t.y) < t.r+24);
   }
   coins.push({ x, y, value: Math.round((3 + Math.floor(Math.random()*6)) * coinMul()), phase: Math.random()*6 });
 }
@@ -369,7 +380,7 @@ function beep(f, d=0.12, type="sine", vol=0.12, delay=0){
 function sfx(kind){
   if (kind==="buy"){ beep(520,.09,"triangle",.14); beep(760,.10,"triangle",.10,.06); }
   else if (kind==="coin"){ beep(880,.07,"square",.07); beep(1320,.09,"square",.05,.05); }
-  else if (kind==="merge"){ [523,659,784].forEach((f,i)=>beep(f,.14,"sine",.12,i*.07)); }
+else if (kind==="merge"){ [523,659,784].forEach((f,i)=>beep(f,.14,"sine",.12,i*.07)); }
   else if (kind==="error"){ beep(160,.18,"sawtooth",.09); }
 }
 
@@ -392,7 +403,7 @@ canvas.addEventListener("pointerdown", e=>{
   if (best && bd < 78){
     // tapped a pad: buy now if standing on it, otherwise auto-walk over and buy on arrival
     if (Math.hypot(player.x-best.x, player.y-best.y) < 82){ buy(best); pendingPad = null; }
-    else pendingPad = best;
+else pendingPad = best;
     if (isTouch){ stick.active=false; stick.dx=0; stick.dy=0; } else { pointerTarget.active=false; }
     return;
   }
@@ -417,7 +428,7 @@ canvas.addEventListener("pointermove", e=>{
     if (len > max){ vx = vx/len*max; vy = vy/len*max; }
     stick.dx = len > 6 ? vx/max : 0;
     stick.dy = len > 6 ? vy/max : 0;
-  } else if (!isTouch && pointerTarget.active){
+} else if (!isTouch && pointerTarget.active){
     pointerTarget.x = x; pointerTarget.y = y;
   }
 });
@@ -444,7 +455,7 @@ function update(dt){
     const len = Math.hypot(dx,dy); dx/=len; dy/=len;
   } else if (isTouch && stick.active){
     dx = stick.dx; dy = stick.dy;
-    mag = Math.min(1, Math.hypot(dx,dy));   // farther from center = faster
+mag = Math.min(1, Math.hypot(dx,dy));   // farther from center = faster
   } else if (!isTouch && pointerTarget.active){
     const tx=pointerTarget.x-player.x, ty=pointerTarget.y-player.y;
     const d=Math.hypot(tx,ty);
@@ -470,7 +481,7 @@ function update(dt){
       const push = (min-d);
       player.x += (player.x-t.x)/d*push;
       player.y += (player.y-t.y)/d*push;
-    }
+}
   }
 
   // nearest pad
@@ -495,7 +506,7 @@ function update(dt){
     autoBuyCd = ok ? autoBuyRate() : 0.9;
     if (!ok && autoFailCd <= 0){
       if (totalCount() >= CAPACITY) toast("🎒 Full — merge items to free space.", "bad");
-      else toast(`💸 Need ${fmt(padPrice(currentPad.family))}g — grab coins or wait for income.`, "bad");
+else toast(`💸 Need ${fmt(padPrice(currentPad.family))}g — grab coins or wait for income.`, "bad");
       autoFailCd = 2.5;
     }
   }
@@ -532,7 +543,7 @@ function rr(x,y,w,h,r){
   ctx.moveTo(x+r,y);
   ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
-  ctx.closePath();
+ctx.closePath();
 }
 function draw(){
   // grass checker
@@ -553,7 +564,18 @@ function draw(){
   const iw = ctx.measureText(iLabel).width + 22;
   rr(14+gw+8, 14, iw, 34, 17); ctx.fillStyle = "rgba(20,26,36,.60)"; ctx.fill();
   ctx.fillStyle = "#7ee787"; ctx.fillText(iLabel, 14+gw+8+11, 32);
-  ctx.textBaseline = "alphabetic";
+ctx.textBaseline = "alphabetic";
+
+  // New Year countdown badge (top-right of game screen)
+  {
+    const label = nyText();
+    ctx.font = "800 15px 'Baloo 2', sans-serif";
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    const bw = ctx.measureText(label).width + 24;
+    rr(W-14-bw, 14, bw, 32, 16); ctx.fillStyle = "rgba(20,26,36,.84)"; ctx.fill();
+    ctx.fillStyle = "#c39bff"; ctx.fillText(label, W-14-bw+bw-12, 31);
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "center";
+  }
 
   // shop pads
   for (const p of PADS){
@@ -568,7 +590,7 @@ function draw(){
     ctx.textAlign="center";
     ctx.font="28px serif"; ctx.fillText(fam.icon, p.x, p.y-2);
     ctx.font="700 13px 'Baloo 2', sans-serif"; ctx.fillStyle="#fff";
-    ctx.fillText(fam.tiers[0], p.x, p.y+18);
+ctx.fillText(fam.tiers[0], p.x, p.y+18);
     ctx.font="700 12px 'Baloo 2', sans-serif"; ctx.fillStyle= near? "#ffd166":"#e8eef6";
     ctx.fillText("💰 "+fmt(padPrice(p.family))+"g", p.x, p.y+33);
     if (near){
@@ -588,7 +610,7 @@ function draw(){
     ctx.fillStyle="#ffd166"; ctx.beginPath(); ctx.arc(c.x, c.y+bob, 7, 0, 7); ctx.fill();
     ctx.fillStyle="#a86f00"; ctx.font="800 11px sans-serif"; ctx.textAlign="center";
     ctx.fillText("$", c.x, c.y+bob+4);
-  }
+}
 
   // trees
   for (const t of TREES){
@@ -610,7 +632,7 @@ function draw(){
   // virtual joystick (touch)
   if (isTouch && stick.active){
     ctx.globalAlpha=.30; ctx.fillStyle="#101826";
-    ctx.beginPath(); ctx.arc(stick.ox, stick.oy, 46, 0, Math.PI*2); ctx.fill();
+ctx.beginPath(); ctx.arc(stick.ox, stick.oy, 46, 0, Math.PI*2); ctx.fill();
     ctx.globalAlpha=.6; ctx.fillStyle="#ffffff";
     ctx.beginPath(); ctx.arc(stick.kx, stick.ky, 20, 0, Math.PI*2); ctx.fill();
     ctx.globalAlpha=1;
@@ -641,8 +663,7 @@ function renderInv(){
   const entries = Object.entries(inv).map(([k,c])=>{
     const [f,t] = k.split(":"); return { f, t:+t, c };
   }).sort((a,b)=> FAM_ORDER.indexOf(a.f)-FAM_ORDER.indexOf(b.f) || a.t-b.t);
-
-  cells.forEach((cell,i)=>{
+cells.forEach((cell,i)=>{
     cell.innerHTML = ""; cell.style.background = ""; cell.title = "";
     if (i < entries.length){
       const e = entries[i], fam = FAMILIES[e.f];
@@ -695,7 +716,7 @@ function toast(msg, type){
 const upgList = document.getElementById("upgList");
 function renderUpgrades(){
   upgList.innerHTML = "";
-  for (const u of UPGRADES){
+for (const u of UPGRADES){
     const lvl = upgLvl(u.id), maxed = lvl >= u.max, cost = upgCost(u);
     const row = document.createElement("div"); row.className = "upg-row";
     row.innerHTML =
@@ -739,6 +760,27 @@ document.getElementById("muteBtn").addEventListener("click", function(){
   this.textContent = muted ? "🔇 Sound: Off" : "🔊 Sound: On";
 });
 document.getElementById("resetBtn").addEventListener("click", resetGame);
+
+/* ---------- New Year countdown (UK / GMT, midnight 1 Jan 2027) ---------- */
+const NY_TARGET = Date.UTC(2027, 0, 1, 0, 0, 0);
+const pad2 = n => String(n).padStart(2, "0");
+function nyParts(ms){
+  const s = Math.max(0, Math.floor(ms/1000));
+  return { d:Math.floor(s/86400), h:Math.floor(s%86400/3600),
+           m:Math.floor(s%3600/60), sec:s%60, done: ms <= 0 };
+}
+function nyText(){
+  const p = nyParts(NY_TARGET - Date.now());
+  return p.done ? "🎆 Happy New Year!" : `${p.d}d ${pad2(p.h)}:${pad2(p.m)}:${pad2(p.sec)}`;
+}
+function updateCountdown(){
+  const el = document.getElementById("nyCount");
+  if (!el) return;
+  el.textContent = nyText();
+  el.style.color = nyParts(NY_TARGET - Date.now()).done ? "var(--good)" : "var(--gold)";
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
 
 /* ---------- Main loop ---------- */
 let last = performance.now();
