@@ -3,795 +3,206 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Merge Market — Walk, Buy, Merge!</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<title>🛒 Simple 3D Merge Market</title>
 <style>
-  :root{
-    --bg:#171e28; --panel:#222c3a; --panel2:#2a3546; --line:#3a4759;
-    --gold:#ffd166; --good:#7ee787; --bad:#ff7b72; --text:#e8eef6; --muted:#9fb0c3;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{
-    background:var(--bg); color:var(--text);
-    font-family:"Baloo 2", "Segoe UI", system-ui, -apple-system, sans-serif;
-    display:flex; flex-direction:column; align-items:center; padding:14px;
-  }
-  h1{font-size:22px; letter-spacing:.5px; margin-bottom:10px; color:var(--gold);
-     text-shadow:0 2px 8px rgba(255,209,102,.25)}
-  #app{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; align-items:flex-start; max-width:1340px}
-#world-wrap{position:relative; width:100%; max-width:980px}
-  canvas{
-    width:100%; height:auto; display:block; border-radius:14px; border:2px solid var(--line);
-    box-shadow:0 10px 30px rgba(0,0,0,.45); background:#79b35a; touch-action:none;
-  }
-  /* ================= Sidebar ================= */
-  aside{width:340px; display:flex; flex-direction:column; gap:12px}
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px}
-  .hud-row{display:flex; justify-content:space-between; align-items:center; gap:10px}
-  .gold{font-size:26px; font-weight:800; color:var(--gold)}
-  .income{font-size:13px; color:var(--good); font-weight:600}
-  .muted{color:var(--muted); font-size:12px}
-  .bar{height:12px; background:#151c26; border-radius:8px; overflow:hidden; margin-top:6px}
-  .bar>div{height:100%; width:0%; border-radius:8px; background:var(--good); transition:width .25s}
-  .bar.full>div{background:var(--bad)}
-  #capText{font-size:13px; font-weight:700; margin-top:4px}
-.btnrow{display:flex; gap:8px}
-  button{
-    flex:1; background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:10px; padding:8px 10px; font-family:inherit; font-weight:700; font-size:13px;
-    cursor:pointer;
-  }
-  button:hover{background:#334054}
-  /* inventory 10x10 */
-  #inv{display:grid; grid-template-columns:repeat(10,1fr); gap:3px}
-  .cell{aspect-ratio:1; background:#1b2430; border:1px solid #2b3646; border-radius:6px;
-        position:relative; display:flex; align-items:center; justify-content:center; min-width:0}
-  .cell .ic{font-size:15px; line-height:1}
-  .cell .cnt{position:absolute; bottom:0; right:2px; font-size:9px; font-weight:800; color:#fff; text-shadow:0 1px 2px #000}
-  .cell .stars{position:absolute; top:0; left:2px; font-size:7px; color:var(--gold); letter-spacing:-1px}
-  /* merge legend */
-  .legend{font-size:12px; display:flex; flex-direction:column; gap:5px}
-  .legend .f{display:flex; align-items:center; gap:6px}
-  .legend .chain{color:var(--muted); font-weight:600}
-/* toasts */
-  #toasts{display:flex; flex-direction:column; gap:6px; min-height:0}
-  .toast{padding:7px 10px; border-radius:10px; font-size:13px; font-weight:600;
-         background:var(--panel2); border-left:4px solid var(--muted); animation:pop .18s ease}
-  .toast.good{border-left-color:var(--good)}
-  .toast.bad{border-left-color:var(--bad)}
-  .toast.fade{opacity:0; transition:opacity .4s}
-  @keyframes pop{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
-  .help{font-size:12px; color:var(--muted); line-height:1.7}
-  .help b{color:var(--text)}
-  kbd{background:#151c26; border:1px solid var(--line); border-radius:5px; padding:1px 6px;
-      font-size:11px; font-family:inherit; color:var(--gold)}
-  /* ---- collapsible dropdown panels ---- */
-  .card-head{display:flex; justify-content:space-between; align-items:center; gap:8px;
-     cursor:pointer; user-select:none; font-weight:700; font-size:14px}
-  .card-head .chev{color:var(--muted); transition:transform .2s; font-size:12px}
-.collapsible:not(.open) .card-head .chev{transform:rotate(-90deg)}
-  .collapsible .card-body{margin-top:10px}
-  .collapsible:not(.open) .card-body{display:none}
-  /* upgrade shop rows */
-  .upg-row{display:flex; justify-content:space-between; align-items:center; gap:8px;
-     padding:7px 0; border-bottom:1px solid #2b3646}
-  .upg-row:last-child{border-bottom:none}
-  .upg-info{display:flex; flex-direction:column; gap:2px; min-width:0}
-  .upg-info b{font-size:13px}
-  .upg-info span{font-size:11px; color:var(--muted)}
-  .upg-btn{flex:0 0 auto; background:var(--gold); color:#4a2f00; font-weight:800;
-     font-size:12px; padding:6px 10px; border-radius:8px; border:none; cursor:pointer; font-family:inherit}
-  .upg-btn:hover:not(:disabled){filter:brightness(1.08)}
-  .upg-btn:disabled{background:#3a4759; color:var(--muted); cursor:default}
-  /* new year countdown */
-  .ny-count{font-size:23px; font-weight:800; color:var(--gold); text-align:center;
-     letter-spacing:1px; padding:6px 0 2px; font-variant-numeric:tabular-nums}
-.ny-sub{font-size:11px; color:var(--muted); text-align:center}
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif;}
+body{overflow:hidden;background:#171e28;touch-action:none;}
+canvas{display:block;}
+#ui{position:absolute;top:15px;left:15px;color:white;z-index:100;background:rgba(34,44,58,0.9);padding:14px;border-radius:12px;border:2px solid #3a4759;}
+.gold{font-size:24px;font-weight:bold;color:#ffd166;}
+.info{font-size:13px;color:#ccc;margin-top:6px;}
+.controls{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:rgba(34,44,58,0.9);padding:10px 16px;border-radius:10px;color:white;font-size:13px;z-index:100;}
 
-  /* ---- mobile / touch ---- */
-  #touchBuy{
-    display:none; position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
-    background:linear-gradient(180deg,#ffd166,#f0a92e); color:#4a2f00; border:none;
-    font-family:inherit; font-weight:800; font-size:17px; padding:13px 24px; border-radius:999px;
-    box-shadow:0 6px 18px rgba(0,0,0,.45); cursor:pointer; z-index:5; white-space:nowrap;
-  }
-  #touchBuy:active{ transform:translateX(-50%) scale(.95); }
-  @media (max-width:860px){
-    body{padding:8px}
-    #app{flex-direction:column; align-items:center}
-    aside{width:100%; max-width:620px}
-    h1{font-size:19px; margin-bottom:8px}
-    .cell .ic{font-size:13px}
-    #inv{gap:2px}
-  }
-  /* ---- mobile landscape: side-by-side, height-limited ---- */
-  @media (max-height:560px) and (orientation:landscape){
-    body{padding:6px; align-items:stretch}
-    h1{display:none}
-    #app{flex-direction:row; align-items:stretch; gap:8px; width:100%}
-#world-wrap{flex:1 1 auto; min-width:0; display:flex; align-items:center; justify-content:center}
-    canvas{width:auto; height:calc(100vh - 12px); max-width:100%}
-    aside{width:250px; max-height:calc(100vh - 12px); overflow-y:auto; gap:8px}
-    .card{padding:8px 10px}
-    .gold{font-size:19px}
-    .income{font-size:11px}
-    .cell .ic{font-size:11px}
-    .help{font-size:11px; line-height:1.55}
-    #touchBuy{bottom:8px; font-size:14px; padding:9px 16px}
-  }
+/* === VIRTUAL JOYSTICK === */
+#joystickBase{
+    position:absolute;
+    bottom:20px;
+    left:20px;
+    width:120px;height:120px;
+    background:rgba(255,255,255,0.2);
+    border-radius:50%;
+    z-index:150;
+}
+#joystickStick{
+    position:absolute;
+    width:50px;height:50px;
+    background:rgba(255,209,102,0.7);
+    border-radius:50%;
+    left:35px;top:35px;
+}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
-  <h1>🛒 Merge Market</h1>
-  <div id="app">
-    <div id="world-wrap">
-      <canvas id="game" width="1200" height="720"></canvas>
-      <button id="touchBuy" type="button"></button>
-    </div>
-    <aside>
-      <div class="card collapsible open">
-        <div class="card-head"><span>💰 Stats</span><span class="chev">▾</span></div>
-        <div class="card-body">
-          <div class="hud-row">
-            <div><div class="gold" id="gold">0g</div><div class="income" id="income">+0.0g/s</div></div>
-            <div class="muted" id="hudHint">Stand on a pad to<br>auto-buy · <kbd>E</kbd> manual</div>
+<div id="ui">
+<div class="gold" id="gold">60g</div>
+<div class="info" id="income">+0.0g/s</div>
+<div class="info" id="invInfo">Inventory: 0</div>
 </div>
-          <div class="bar" id="capBar"><div id="capFill"></div></div>
-          <div id="capText">0 / 100 items</div>
-        </div>
-      </div>
+<div class="controls">WASD (Desktop) | Drag Joystick (Mobile)</div>
 
-      <div class="card collapsible open">
-        <div class="card-head"><span>🎆 New Year Countdown (UK)</span><span class="chev">▾</span></div>
-        <div class="card-body">
-          <div id="nyCount" class="ny-count">--d --:--:--</div>
-          <div class="ny-sub">Until 1 January 2027, 00:00 UK time (GMT)</div>
-        </div>
-      </div>
-
-      <div class="card collapsible open">
-        <div class="card-head"><span>⬆️ Upgrade Shop</span><span class="chev">▾</span></div>
-        <div class="card-body"><div id="upgList"></div></div>
-      </div>
-
-      <div class="card collapsible open">
-        <div class="card-head"><span>🎒 Inventory</span><span class="muted">3 identical → auto-merge</span><span class="chev">▾</span></div>
-        <div class="card-body"><div id="inv"></div></div>
-      </div>
-
-      <div class="card collapsible">
-<div class="card-head"><span>⛓ Merge chains</span><span class="chev">▾</span></div>
-        <div class="card-body"><div class="legend" id="legend"></div></div>
-      </div>
-
-      <div class="card collapsible">
-        <div class="card-head"><span>⚙ Settings</span><span class="chev">▾</span></div>
-        <div class="card-body">
-          <div class="btnrow">
-            <button id="muteBtn">🔊 Sound: On</button>
-            <button id="resetBtn">🔄 Reset Game</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card collapsible">
-        <div class="card-head"><span>❓ How to play</span><span class="chev">▾</span></div>
-        <div class="card-body">
-          <div class="help">
-            <b>Move (desktop):</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrow keys, or click a spot<br>
-            <b>Move (touch):</b> drag anywhere on the field — a virtual stick appears; drag farther to walk faster<br>
-            <b>Buy:</b> stand on a coloured pad and it <b>auto-buys</b> when affordable; press <kbd>E</kbd> (desktop) or the <b>BUY</b> button (touch) for a manual buy<br>
-<b>Merge:</b> collect 3 of the same item and they fuse into 1 better tier item automatically — it frees 2 inventory slots<br>
-            <b>Earn:</b> walk over 💰 coins; every item also generates gold per second (better tiers earn more)<br>
-            <b>Upgrades:</b> spend gold in the ⬆️ Upgrade Shop for speed, coin value, income, extra slots, faster auto-buy, and discounts
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div id="toasts"></div>
-      </div>
-    </aside>
-  </div>
+<div id="joystickBase">
+    <div id="joystickStick"></div>
+</div>
 
 <script>
-"use strict";
-/* ============================================================
-   Merge Market — top-down walk-around shop & merge game
-   HTML + vanilla JavaScript (single self-contained file)
-   ============================================================ */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x79b35a);
 
-/* ---------- Data: item families & 4-tier merge chains ---------- */
-const FAMILIES = {
-  wood:  { icon:"🪵", base:10, income:2,  tiers:["Wood","Plank","Timber","Beam"],
-           colors:["#8d5a2b","#b07a45","#cf9860","#6e4218"] },
-stone: { icon:"🪨", base:16, income:4,  tiers:["Stone","Brick","Block","Boulder"],
-           colors:["#9aa0a6","#c06a4e","#7d838a","#4f545a"] },
-  berry: { icon:"🍓", base:24, income:7,  tiers:["Berry","Berry Bowl","Berry Pie","Feast"],
-           colors:["#e05578","#f4a7c0","#d98324","#a83a1a"] },
-  fish:  { icon:"🐟", base:34, income:11, tiers:["Fish","Fillet","Dish","Banquet"],
-           colors:["#5dade2","#93cdf0","#f7dc6f","#e8965a"] },
-};
-const FAM_ORDER = ["wood","stone","berry","fish"];
-const MAX_TIER  = 4;     // highest mergeable tier
-const CAPACITY  = 100;   // base inventory item limit
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+camera.position.set(0,16,20);
+camera.lookAt(0,0,0);
 
-/* ---------- Upgrade shop ---------- */
-const UPGRADES = [
-  { id:"speed",    icon:"🚀", name:"Move Speed",      desc:"+12% walk speed",            base:40,  growth:1.65, max:10 },
-  { id:"coin",     icon:"💰", name:"Coin Value",      desc:"+20% gold per coin",         base:50,  growth:1.70, max:10 },
-  { id:"income",   icon:"📈", name:"Income Rate",     desc:"+15% item gold/sec",         base:80,  growth:1.75, max:10 },
-{ id:"slots",    icon:"🎒", name:"Inventory Slots", desc:"+20 item capacity each",     base:120, growth:1.80, max:15 },
-  { id:"autobuy",  icon:"⚡", name:"Auto-buy Speed",  desc:"faster standing purchases",  base:100, growth:1.70, max:8  },
-  { id:"discount", icon:"🏷️", name:"Discount",        desc:"−8% shop prices each",       base:150, growth:1.80, max:8  },
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+// Lighting
+const ambient = new THREE.AmbientLight(0xffffff,0.5);
+scene.add(ambient);
+const sun = new THREE.DirectionalLight(0xffffee,0.8);
+sun.position.set(12,25,12);
+sun.castShadow = true;
+scene.add(sun);
+
+// Ground
+const groundGeo = new THREE.PlaneGeometry(40,40);
+const groundMat = new THREE.MeshStandardMaterial({color:0x79b35a,roughness:0.9});
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+scene.add(new THREE.GridHelper(40,40,0x5a8c44,0x689f50));
+
+// Shop Pads
+const padsData = [
+    {x:-14,z:-14,color:0x8d5a2b,family:"wood"},
+    {x:14,z:-14,color:0x9aa0a6,family:"stone"},
+    {x:-14,z:14,color:0xe05578,family:"berry"},
+    {x:14,z:14,color:0x5dade2,family:"fish"}
 ];
-let upg = {};
-const upgLvl    = id => upg[id] || 0;
-const upgCost   = u  => Math.round(u.base * Math.pow(u.growth, upgLvl(u.id)));
-const speedMul    = () => 1 + 0.12*upgLvl("speed");
-const coinMul     = () => 1 + 0.20*upgLvl("coin");
-const incomeMul   = () => 1 + 0.15*upgLvl("income");
-const discountMul = () => Math.pow(0.92, upgLvl("discount"));
-const maxCapacity = () => CAPACITY + 20*upgLvl("slots");
-const autoBuyRate = () => Math.max(0.12, 0.55*Math.pow(0.85, upgLvl("autobuy")));
+const pads = [];
+padsData.forEach(p=>{
+    const geo = new THREE.CylinderGeometry(2,2,0.2,24);
+    const mat = new THREE.MeshStandardMaterial({color:p.color});
+    const mesh = new THREE.Mesh(geo,mat);
+    mesh.position.set(p.x,0.1,p.z);
+    mesh.userData.family = p.family;
+    scene.add(mesh);
+    pads.push(mesh);
+});
 
-/* ---------- World layout ---------- */
-const W = 1200, H = 720;
-const PADS = [
-  { family:"wood",  x:220, y:180 },
-  { family:"stone", x:980, y:180 },
-{ family:"berry", x:220, y:540 },
-  { family:"fish",  x:980, y:540 },
-];
-const TREES = [
-  {x:430,y:290,r:28},{x:770,y:290,r:28},{x:430,y:470,r:28},
-  {x:770,y:470,r:28},{x:600,y:170,r:26},{x:600,y:560,r:26},
-  {x:300,y:380,r:26},{x:900,y:380,r:26},
-];
-const FLOWERS = [];
-for (let i=0;i<70;i++) FLOWERS.push({ x:20+Math.random()*(W-40), y:20+Math.random()*(H-40),
-  c:["#ffd166","#ff8fa3","#ffffff","#c39bff"][i%4], s:2+Math.random()*2 });
+// Player
+const playerGeo = new THREE.CapsuleGeometry(0.4,0.6,8,16);
+const playerMat = new THREE.MeshStandardMaterial({color:0x4d8dff});
+const player = new THREE.Mesh(playerGeo,playerMat);
+player.position.set(0,0.7,0);
+player.castShadow = true;
+scene.add(player);
 
-/* ---------- Canvas ---------- */
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
-
-/* ---------- Game state ---------- */
-let gold, inv, bought, coins, floaters, currentPad;
-let incomeAcc = 0, coinTimer = 0;
-const player = { x:W/2, y:H/2, r:14, speed:260, dir:0, bob:0 };
+// Game State
+let gold = 60;
+let inv = {wood:0,stone:0,berry:0,fish:0};
+const FAMILY_INCOME = {wood:2,stone:4,berry:7,fish:11};
+const FAMILY_PRICE = {wood:10,stone:16,berry:24,fish:34};
 const keys = {};
-const pointerTarget = { x:0, y:0, active:false };
-const isTouch = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
-let pendingPad = null;
-let autoBuyCd = 0, autoFailCd = 0;
-const stick = { active:false, id:null, ox:0, oy:0, kx:0, ky:0, dx:0, dy:0 };
-function resetGame(){
-  gold = 60;
-  inv = {};          // key "family:tier" -> count
-  bought = {};       // tier-1 purchases per family (drives price scaling)
-  coins = [];
-  floaters = [];
-  currentPad = null;
-  incomeAcc = 0; coinTimer = 0;
-  player.x = W/2; player.y = H/2;
-  for (let i=0;i<4;i++) spawnCoin(true);
-  renderInv(); updateHud();
-  toast("🏁 New game! Grab coins, then buy from the pads.", "good");
+
+// === VIRTUAL JOYSTICK ===
+const stickBase = document.getElementById('joystickBase');
+const stick = document.getElementById('joystickStick');
+let joy = {active:false,dx:0,dz:0};
+const joyRadius = 35;
+
+function updateJoystick(clientX, clientY){
+    const rect = stickBase.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if(dist > joyRadius){ dx = dx / dist * joyRadius; dy = dy / dist * joyRadius; }
+    stick.style.left = rect.width/2 - 25 + dx + 'px';
+    stick.style.top = rect.height/2 - 25 + dy + 'px';
+    joy.dx = dx / joyRadius;
+    joy.dz = dy / joyRadius;
 }
 
-/* ---------- Economy ---------- */
-const padPrice = f => Math.round(FAMILIES[f].base * Math.pow(1.13, bought[f]||0) * discountMul());
-/* compact number format: 1234 -> 1.2k, 2_500_000 -> 2.5m, 3_000_000_000 -> 3b */
-function compact(v){ return Number.isInteger(v) ? String(v) : v.toFixed(1); }
-function fmt(n){
-  n = Math.floor(n);
-  const a = Math.abs(n);
-  if (a >= 1e12) return compact(n/1e12) + "t";
-  if (a >= 1e9)  return compact(n/1e9 ) + "b";
-  if (a >= 1e6)  return compact(n/1e6 ) + "m";
-  if (a >= 1e3)  return compact(n/1e3 ) + "k";
-  return String(n);
-}
-function fmtRate(v){ return v >= 1000 ? fmt(v) : v.toFixed(1); }
-const totalCount = () => Object.values(inv).reduce((a,b)=>a+b,0);
-function incomePerSec(){
-  let s = 0;
-  for (const k in inv){
-    const [f,t] = k.split(":");
-    s += FAMILIES[f].income * Math.pow(+t, 1.5) * inv[k];
-  }
-  return s * incomeMul();
-}
-function addItem(f, t, n){ inv[f+":"+t] = (inv[f+":"+t]||0) + n; }
+stickBase.addEventListener('touchstart',(e)=>{joy.active=true;updateJoystick(e.touches[0].clientX,e.touches[0].clientY);e.preventDefault();});
+document.addEventListener('touchmove',(e)=>{if(joy.active) updateJoystick(e.touches[0].clientX,e.touches[0].clientY);e.preventDefault();});
+document.addEventListener('touchend',()=>{joy.active=false;stick.style.left='35px';stick.style.top='35px';joy.dx=0;joy.dz=0;});
 
-/* ---------- Auto merge: 3 of the same item -> 1 of next tier ---------- */
+// Desktop Keyboard
+document.addEventListener('keydown',e=>keys[e.code]=true);
+document.addEventListener('keyup',e=>keys[e.code]=false);
+
+function updateUI(){
+    document.getElementById('gold').textContent = gold + "g";
+    let totalIncome = (inv.wood*FAMILY_INCOME.wood + inv.stone*FAMILY_INCOME.stone + inv.berry*FAMILY_INCOME.berry + inv.fish*FAMILY_INCOME.fish).toFixed(1);
+    document.getElementById('income').textContent = "+" + totalIncome + "g/s";
+    const totalItems = inv.wood + inv.stone + inv.berry + inv.fish;
+    document.getElementById('invInfo').textContent = "Inventory: " + totalItems;
+}
+
 function autoMerge(){
-  let changed = true;
-  while (changed){
-    changed = false;
-    outer:
-    for (const f of FAM_ORDER){
-      for (let t=1; t<MAX_TIER; t++){
-        const k = f+":"+t;
-        if ((inv[k]||0) >= 3){
-          inv[k] -= 3;
-          if (inv[k] <= 0) delete inv[k];
-          inv[f+":"+(t+1)] = (inv[f+":"+(t+1)]||0) + 1;
-          const from = FAMILIES[f].tiers[t-1], to = FAMILIES[f].tiers[t];
-          toast(`✨ 3 × ${from} merged → ${to}!`, "good");
-          floaters.push({ x:player.x, y:player.y-34, text:"+1 "+to, life:1.5, color:"#ffd166" });
-          sfx("merge");
-          changed = true;
-break outer;           // restart scan so chains merge too
+    for(const f in inv){
+        while(inv[f] >= 3){
+            inv[f] -= 3;
+            gold += 30;
         }
-      }
     }
-  }
 }
 
-/* ---------- Buying ---------- */
-function buy(pad, quiet){
-  if (totalCount() >= maxCapacity()){
-    if (!quiet){ toast("🎒 Inventory full (100/100)! Merge items to free space.", "bad"); flashInv(); }
-    sfx("error"); return false;
-  }
-  const price = padPrice(pad.family);
-  if (gold < price){
-    if (!quiet) toast(`💸 Need ${fmt(price)}g for ${FAMILIES[pad.family].tiers[0]} — you have ${fmt(gold)}g.`, "bad");
-    sfx("error"); return false;
-  }
-  gold -= price;
-  bought[pad.family] = (bought[pad.family]||0) + 1;
-  addItem(pad.family, 1, 1);
-  sfx("buy");
-  floaters.push({ x:pad.x, y:pad.y-46, text:"-"+fmt(price)+"g", life:1, color:"#ff8a8a" });
-  autoMerge();
-  renderInv(); updateHud();
-  return true;
-}
+let incomeTimer = 0;
+function animate(time){
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.03, time*0.001);
+    let dx = 0, dz = 0;
+    // Desktop WASD
+    if(keys.KeyW) dz = -1;
+    if(keys.KeyS) dz = 1;
+    if(keys.KeyA) dx = -1;
+    if(keys.KeyD) dx = 1;
+    // Mobile Joystick
+    if(joy.active){ dx = joy.dx; dz = joy.dz; }
 
-/* ---------- Coins ---------- */
-function spawnCoin(anywhere){
-  let x, y, ok = false;
-  for (let tries=0; tries<25 && !ok; tries++){
-    x = 40 + Math.random()*(W-80); y = 40 + Math.random()*(H-80);
-ok = !TREES.some(t=>Math.hypot(x-t.x,y-t.y) < t.r+24);
-  }
-  coins.push({ x, y, value: Math.round((3 + Math.floor(Math.random()*6)) * coinMul()), phase: Math.random()*6 });
-}
+    const speed = 5;
+    player.position.x += dx * speed * dt;
+    player.position.z += dz * speed * dt;
+    player.position.x = Math.max(-18,Math.min(18,player.position.x));
+    player.position.z = Math.max(-18,Math.min(18,player.position.z));
 
-/* ---------- Audio (tiny WebAudio blips) ---------- */
-let actx = null, muted = false;
-function beep(f, d=0.12, type="sine", vol=0.12, delay=0){
-  if (muted) return;
-  try{
-    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-    if (actx.state === "suspended") actx.resume();
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(vol, actx.currentTime+delay);
-    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+delay+d);
-    o.connect(g); g.connect(actx.destination);
-    o.start(actx.currentTime+delay); o.stop(actx.currentTime+delay+d+0.03);
-  }catch(e){}
-}
-function sfx(kind){
-  if (kind==="buy"){ beep(520,.09,"triangle",.14); beep(760,.10,"triangle",.10,.06); }
-  else if (kind==="coin"){ beep(880,.07,"square",.07); beep(1320,.09,"square",.05,.05); }
-else if (kind==="merge"){ [523,659,784].forEach((f,i)=>beep(f,.14,"sine",.12,i*.07)); }
-  else if (kind==="error"){ beep(160,.18,"sawtooth",.09); }
-}
+    // Check shop pads
+    pads.forEach(pad=>{
+        const dist = player.position.distanceTo(pad.position);
+        if(dist < 2.8){
+            const fam = pad.userData.family;
+            if(gold >= FAMILY_PRICE[fam]){
+                gold -= FAMILY_PRICE[fam];
+                inv[fam]++;
+                autoMerge();
+            }
+        }
+    });
 
-/* ---------- Input ---------- */
-addEventListener("keydown", e=>{
-  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
-  keys[e.code] = true;
-  if (e.code === "KeyE" && currentPad) buy(currentPad);
-});
-addEventListener("keyup", e=>{ keys[e.code] = false; });
-
-canvas.addEventListener("pointerdown", e=>{
-  unlockAudio();
-  e.preventDefault();
-  const r = canvas.getBoundingClientRect();
-  const x = (e.clientX-r.left) * (canvas.width/r.width);
-  const y = (e.clientY-r.top)  * (canvas.height/r.height);
-  let best=null, bd=1e9;
-  for (const p of PADS){ const d=Math.hypot(x-p.x,y-p.y); if(d<bd){bd=d;best=p;} }
-  if (best && bd < 78){
-    // tapped a pad: buy now if standing on it, otherwise auto-walk over and buy on arrival
-    if (Math.hypot(player.x-best.x, player.y-best.y) < 82){ buy(best); pendingPad = null; }
-else pendingPad = best;
-    if (isTouch){ stick.active=false; stick.dx=0; stick.dy=0; } else { pointerTarget.active=false; }
-    return;
-  }
-  pendingPad = null;
-  if (isTouch){
-    // virtual joystick: origin under the finger, knob steers the player
-    stick.active = true; stick.id = e.pointerId;
-    stick.ox = x; stick.oy = y; stick.kx = x; stick.ky = y;
-    stick.dx = 0; stick.dy = 0;
-  } else {
-    pointerTarget.x = x; pointerTarget.y = y; pointerTarget.active = true;
-  }
-});
-canvas.addEventListener("pointermove", e=>{
-  const r = canvas.getBoundingClientRect();
-  const x = (e.clientX-r.left) * (canvas.width/r.width);
-  const y = (e.clientY-r.top)  * (canvas.height/r.height);
-  if (isTouch && stick.active && e.pointerId === stick.id){
-    stick.kx = x; stick.ky = y;
-    let vx = x-stick.ox, vy = y-stick.oy;
-    const len = Math.hypot(vx,vy), max = 46;
-    if (len > max){ vx = vx/len*max; vy = vy/len*max; }
-    stick.dx = len > 6 ? vx/max : 0;
-    stick.dy = len > 6 ? vy/max : 0;
-} else if (!isTouch && pointerTarget.active){
-    pointerTarget.x = x; pointerTarget.y = y;
-  }
-});
-function releasePointer(e){
-  if (isTouch && stick.active && e.pointerId === stick.id){ stick.active=false; stick.dx=0; stick.dy=0; }
-  if (!isTouch) pointerTarget.active = false;
-}
-addEventListener("pointerup", releasePointer);
-addEventListener("pointercancel", releasePointer);
-function unlockAudio(){ if (actx && actx.state==="suspended") actx.resume(); }
-addEventListener("keydown", unlockAudio);
-
-/* ---------- Update ---------- */
-function update(dt){
-  // movement from keys, joystick, tap-to-walk, or tapped-pad auto-walk
-  let dx=0, dy=0, mag=1;
-  if (keys.KeyW||keys.ArrowUp)    dy-=1;
-  if (keys.KeyS||keys.ArrowDown)  dy+=1;
-  if (keys.KeyA||keys.ArrowLeft) dx-=1;
-  if (keys.KeyD||keys.ArrowRight) dx+=1;
-
-  if (dx||dy){
-    pointerTarget.active = false; pendingPad = null;
-    const len = Math.hypot(dx,dy); dx/=len; dy/=len;
-  } else if (isTouch && stick.active){
-    dx = stick.dx; dy = stick.dy;
-mag = Math.min(1, Math.hypot(dx,dy));   // farther from center = faster
-  } else if (!isTouch && pointerTarget.active){
-    const tx=pointerTarget.x-player.x, ty=pointerTarget.y-player.y;
-    const d=Math.hypot(tx,ty);
-    if (d > 8){ dx=tx/d; dy=ty/d; } else pointerTarget.active=false;
-  } else if (pendingPad){
-    const tx=pendingPad.x-player.x, ty=pendingPad.y-player.y;
-    const d=Math.hypot(tx,ty);
-    if (d > 20){ dx=tx/d; dy=ty/d; }
-  }
-
-  player.x += dx*player.speed*speedMul()*mag*dt;
-  player.y += dy*player.speed*speedMul()*mag*dt;
-  if (dx||dy){ player.dir = Math.atan2(dy,dx); player.bob += dt*10; }
-
-  // world bounds
-  player.x = Math.max(26, Math.min(W-26, player.x));
-  player.y = Math.max(26, Math.min(H-26, player.y));
-
-  // tree collisions (push out of circle)
-  for (const t of TREES){
-    const d = Math.hypot(player.x-t.x, player.y-t.y), min = t.r + player.r - 6;
-    if (d < min && d > 0){
-      const push = (min-d);
-      player.x += (player.x-t.x)/d*push;
-      player.y += (player.y-t.y)/d*push;
-}
-  }
-
-  // nearest pad
-  currentPad = null;
-  for (const p of PADS){
-    if (Math.hypot(player.x-p.x, player.y-p.y) < 60){ currentPad = p; break; }
-  }
-  // touch: arrived at a tapped pad -> buy automatically
-  if (pendingPad && currentPad === pendingPad){ buy(pendingPad); pendingPad = null; pointerTarget.active = false; }
-  // touch BUY button: visibility + live label
-  const tb = document.getElementById("touchBuy");
-  if (isTouch && currentPad){
-    tb.style.display = "block";
-    tb.textContent = "🛒 Buy " + FAMILIES[currentPad.family].tiers[0] + " · " + fmt(padPrice(currentPad.family)) + "g";
-  } else {
-    tb.style.display = "none";
-  }
-  // auto-buy while standing on a shop pad (throttled; failures reported occasionally)
-  autoBuyCd -= dt; autoFailCd -= dt;
-  if (currentPad && autoBuyCd <= 0){
-    const ok = buy(currentPad, true);
-    autoBuyCd = ok ? autoBuyRate() : 0.9;
-    if (!ok && autoFailCd <= 0){
-      if (totalCount() >= CAPACITY) toast("🎒 Full — merge items to free space.", "bad");
-else toast(`💸 Need ${fmt(padPrice(currentPad.family))}g — grab coins or wait for income.`, "bad");
-      autoFailCd = 2.5;
+    incomeTimer += dt;
+    if(incomeTimer > 1){
+        incomeTimer = 0;
+        gold += Math.floor(inv.wood*FAMILY_INCOME.wood + inv.stone*FAMILY_INCOME.stone + inv.berry*FAMILY_INCOME.berry + inv.fish*FAMILY_INCOME.fish);
     }
-  }
 
-  // coins
-  coinTimer += dt;
-  if (coinTimer > 2.3 && coins.length < 6){ spawnCoin(); coinTimer = 0; }
-  coins = coins.filter(c=>{
-    if (Math.hypot(player.x-c.x, player.y-c.y) < 26){
-      gold += c.value;
-      sfx("coin");
-      floaters.push({ x:c.x, y:c.y-16, text:"+"+c.value+"g", life:1, color:"#7ee787" });
-      updateHud();
-      return false;
-    }
-    return true;
-  });
-
-  // passive income (ticks 4× per second)
-  incomeAcc += dt;
-  if (incomeAcc >= 0.25){
-    gold += incomePerSec() * incomeAcc;
-    incomeAcc = 0;
-    updateHud();
-  }
-
-  // floaters
-  floaters = floaters.filter(f=>{ f.life -= dt; f.y -= 26*dt; return f.life > 0; });
+    camera.position.x += (player.position.x*0.3 - camera.position.x)*0.04;
+    camera.position.z += (player.position.z*0.3 + 20 - camera.position.z)*0.04;
+    camera.lookAt(player.position.x,0,player.position.z);
+    updateUI();
+    renderer.render(scene,camera);
 }
-
-/* ---------- Draw ---------- */
-function rr(x,y,w,h,r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);
-  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
-ctx.closePath();
-}
-function draw(){
-  // grass checker
-  ctx.fillStyle = "#79b35a"; ctx.fillRect(0,0,W,H);
-  for (let y=0;y<H;y+=48) for (let x=0;x<W;x+=48){
-    if (((x/48)+(y/48))%2===0){ ctx.fillStyle="rgba(0,0,0,.05)"; ctx.fillRect(x,y,48,48); }
-  }
-  for (const f of FLOWERS){ ctx.fillStyle=f.c; ctx.beginPath(); ctx.arc(f.x,f.y,f.s,0,7); ctx.fill(); }
-
-  // on-screen balance: gold total + passive income badge (top-left)
-  const gLabel = "💰 " + fmt(gold) + "g";
-  const iLabel  = "+" + fmtRate(incomePerSec()) + "g/s";
-  ctx.font = "800 17px 'Baloo 2', sans-serif";
-  ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  const gw = ctx.measureText(gLabel).width + 26;
-  rr(14, 14, gw, 34, 17); ctx.fillStyle = "rgba(20,26,36,.84)"; ctx.fill();
-  ctx.fillStyle = "#ffd166"; ctx.fillText(gLabel, 27, 32);
-  const iw = ctx.measureText(iLabel).width + 22;
-  rr(14+gw+8, 14, iw, 34, 17); ctx.fillStyle = "rgba(20,26,36,.60)"; ctx.fill();
-  ctx.fillStyle = "#7ee787"; ctx.fillText(iLabel, 14+gw+8+11, 32);
-ctx.textBaseline = "alphabetic";
-
-  // New Year countdown badge (top-right of game screen)
-  {
-    const label = nyText();
-    ctx.font = "800 15px 'Baloo 2', sans-serif";
-    ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    const bw = ctx.measureText(label).width + 24;
-    rr(W-14-bw, 14, bw, 32, 16); ctx.fillStyle = "rgba(20,26,36,.84)"; ctx.fill();
-    ctx.fillStyle = "#c39bff"; ctx.fillText(label, W-14-bw+bw-12, 31);
-    ctx.textBaseline = "alphabetic"; ctx.textAlign = "center";
-  }
-
-  // shop pads
-  for (const p of PADS){
-    const fam = FAMILIES[p.family];
-    const near = currentPad===p;
-    ctx.save();
-    if (near){ ctx.shadowColor = fam.colors[0]; ctx.shadowBlur = 22; }
-    rr(p.x-58, p.y-38, 116, 76, 14);
-    ctx.fillStyle = fam.colors[0]+"33"; ctx.fill();
-    ctx.lineWidth = near?4:2.5; ctx.strokeStyle = fam.colors[1]; ctx.stroke();
-    ctx.restore();
-    ctx.textAlign="center";
-    ctx.font="28px serif"; ctx.fillText(fam.icon, p.x, p.y-2);
-    ctx.font="700 13px 'Baloo 2', sans-serif"; ctx.fillStyle="#fff";
-ctx.fillText(fam.tiers[0], p.x, p.y+18);
-    ctx.font="700 12px 'Baloo 2', sans-serif"; ctx.fillStyle= near? "#ffd166":"#e8eef6";
-    ctx.fillText("💰 "+fmt(padPrice(p.family))+"g", p.x, p.y+33);
-    if (near){
-      const label = "Standing: auto-buy · " + (isTouch ? "BUY manual" : "[E] manual") + " · "+fmt(padPrice(p.family))+"g";
-      ctx.font="700 13px 'Baloo 2', sans-serif";
-      const tw = ctx.measureText(label).width+20;
-      rr(p.x-tw/2, p.y-78, tw, 26, 10);
-      ctx.fillStyle="rgba(20,26,36,.92)"; ctx.fill();
-      ctx.fillStyle="#ffd166"; ctx.fillText(label, p.x, p.y-60);
-    }
-  }
-
-  // coins
-  for (const c of coins){
-    const bob = Math.sin(performance.now()/300 + c.phase)*3;
-    ctx.fillStyle="#f4b400"; ctx.beginPath(); ctx.arc(c.x, c.y+bob, 10, 0, 7); ctx.fill();
-    ctx.fillStyle="#ffd166"; ctx.beginPath(); ctx.arc(c.x, c.y+bob, 7, 0, 7); ctx.fill();
-    ctx.fillStyle="#a86f00"; ctx.font="800 11px sans-serif"; ctx.textAlign="center";
-    ctx.fillText("$", c.x, c.y+bob+4);
-}
-
-  // trees
-  for (const t of TREES){
-    ctx.fillStyle="#6b4226"; ctx.fillRect(t.x-4, t.y+6, 8, 14);
-    ctx.fillStyle="#3f8f3a"; ctx.beginPath(); ctx.arc(t.x,t.y,t.r,0,7); ctx.fill();
-    ctx.fillStyle="#57ad4f"; ctx.beginPath(); ctx.arc(t.x-7,t.y-6,t.r*0.55,0,7); ctx.fill();
-  }
-
-  // player
-  const bob = Math.sin(player.bob)*2;
-  ctx.fillStyle="rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(player.x, player.y+13, 12, 5, 0, 0, 7); ctx.fill();
-  ctx.fillStyle="#ffcf9f"; ctx.beginPath(); ctx.arc(player.x, player.y-6+bob, 9, 0, 7); ctx.fill(); // head
-  ctx.fillStyle="#4d8dff"; rr(player.x-10, player.y+2+bob, 20, 14, 6); ctx.fill();          // body
-  ctx.fillStyle="#2b3a55";
-  const ex = Math.cos(player.dir)*2.5, ey = Math.sin(player.dir)*2.5;
-  ctx.beginPath(); ctx.arc(player.x-3+ex, player.y-8+bob+ey, 1.6, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.arc(player.x+3+ex, player.y-8+bob+ey, 1.6, 0, 7); ctx.fill();
-
-  // virtual joystick (touch)
-  if (isTouch && stick.active){
-    ctx.globalAlpha=.30; ctx.fillStyle="#101826";
-ctx.beginPath(); ctx.arc(stick.ox, stick.oy, 46, 0, Math.PI*2); ctx.fill();
-    ctx.globalAlpha=.6; ctx.fillStyle="#ffffff";
-    ctx.beginPath(); ctx.arc(stick.kx, stick.ky, 20, 0, Math.PI*2); ctx.fill();
-    ctx.globalAlpha=1;
-  }
-
-  // floaters
-  for (const f of floaters){
-    ctx.globalAlpha = Math.max(0, Math.min(1, f.life));
-    ctx.font="800 14px 'Baloo 2', sans-serif"; ctx.textAlign="center";
-    ctx.fillStyle=f.color; ctx.fillText(f.text, f.x, f.y);
-    ctx.globalAlpha = 1;
-  }
-}
-
-/* ---------- HUD / DOM ---------- */
-const invEl = document.getElementById("inv");
-let cells = [];
-function buildInvGrid(){
-  invEl.innerHTML = ""; cells = [];
-  for (let i=0;i<maxCapacity();i++){
-    const d = document.createElement("div");
-    d.className = "cell";
-    invEl.appendChild(d); cells.push(d);
-  }
-}
-buildInvGrid();
-function renderInv(){
-  const entries = Object.entries(inv).map(([k,c])=>{
-    const [f,t] = k.split(":"); return { f, t:+t, c };
-  }).sort((a,b)=> FAM_ORDER.indexOf(a.f)-FAM_ORDER.indexOf(b.f) || a.t-b.t);
-cells.forEach((cell,i)=>{
-    cell.innerHTML = ""; cell.style.background = ""; cell.title = "";
-    if (i < entries.length){
-      const e = entries[i], fam = FAMILIES[e.f];
-      cell.style.background = fam.colors[e.t-1] + "55";
-      cell.innerHTML =
-        `<span class="ic">${fam.icon}</span>` +
-        `<span class="stars">${"★".repeat(e.t)}</span>` +
-        `<span class="cnt">${e.c}</span>`;
-      cell.title = `${fam.tiers[e.t-1]} ×${e.c}  ·  ${(fam.income*Math.pow(e.t,1.5)*e.c).toFixed(1)}g/s`;
-    }
-  });
-  const used = totalCount(), cap = maxCapacity();
-  document.getElementById("capText").textContent = `${used} / ${cap} items`;
-  document.getElementById("capFill").style.width = (used/cap*100)+"%";
-  document.getElementById("capBar").classList.toggle("full", used >= cap);
-}
-function updateHud(){
-  document.getElementById("gold").textContent = fmt(gold)+"g";
-  document.getElementById("income").textContent = "+"+fmtRate(incomePerSec())+"g/s";
-  renderInv();
-  renderUpgrades();
-}
-function flashInv(){
-  const bar = document.getElementById("capBar");
-  bar.style.boxShadow = "0 0 12px var(--bad)";
-  setTimeout(()=>bar.style.boxShadow="", 450);
-}
-function toast(msg, type){
-  const box = document.getElementById("toasts");
-  const d = document.createElement("div");
-  d.className = "toast "+(type||""); d.textContent = msg;
-  box.prepend(d);
-  while (box.children.length > 5) box.lastChild.remove();
-  setTimeout(()=>{ d.classList.add("fade"); setTimeout(()=>d.remove(), 420); }, 2600);
-}
-
-/* merge legend */
-(function(){
-  const box = document.getElementById("legend");
-  for (const f of FAM_ORDER){
-    const fam = FAMILIES[f];
-    const row = document.createElement("div");
-    row.className = "f";
-    row.innerHTML = `<span>${fam.icon}</span><span class="chain">${fam.tiers.join(" → ")}</span>`;
-    box.appendChild(row);
-  }
-})();
-
-/* ---------- Upgrade shop UI ---------- */
-const upgList = document.getElementById("upgList");
-function renderUpgrades(){
-  upgList.innerHTML = "";
-for (const u of UPGRADES){
-    const lvl = upgLvl(u.id), maxed = lvl >= u.max, cost = upgCost(u);
-    const row = document.createElement("div"); row.className = "upg-row";
-    row.innerHTML =
-      `<div class="upg-info"><b>${u.icon} ${u.name} <span>Lv ${lvl}/${u.max}</span></b>` +
-      `<span>${u.desc}</span></div>`;
-    const btn = document.createElement("button"); btn.className = "upg-btn";
-    btn.textContent = maxed ? "MAX" : fmt(cost)+"g";
-    btn.disabled = maxed || gold < cost;
-    btn.addEventListener("click", ()=>buyUpgrade(u.id));
-    row.appendChild(btn); upgList.appendChild(row);
-  }
-}
-function buyUpgrade(id){
-  const u = UPGRADES.find(x=>x.id===id);
-  const lvl = upgLvl(id);
-  if (lvl >= u.max) return;
-  const cost = upgCost(u);
-  if (gold < cost){ toast(`💸 ${u.name} needs ${fmt(cost)}g`, "bad"); sfx("error"); return; }
-  gold -= cost; upg[id] = lvl + 1; sfx("buy");
-  if (id === "slots") buildInvGrid();
-  toast(`⬆️ ${u.name} → Lv ${lvl+1}`, "good");
-  renderInv(); updateHud();
-}
-
-/* touch buy button */
-document.getElementById("touchBuy").addEventListener("click", ()=>{
-  if (currentPad){ buy(currentPad); pendingPad = null; }
+animate(0);
+window.addEventListener('resize',()=>{
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
 });
-if (isTouch){
-  document.getElementById("hudHint").innerHTML = "Drag to move;<br>tap a pad, then BUY";
-}
-
-/* dropdown (collapsible) panels */
-document.querySelectorAll(".collapsible .card-head").forEach(h=>{
-  h.addEventListener("click", ()=>h.parentElement.classList.toggle("open"));
-});
-
-/* buttons */
-document.getElementById("muteBtn").addEventListener("click", function(){
-  muted = !muted;
-  this.textContent = muted ? "🔇 Sound: Off" : "🔊 Sound: On";
-});
-document.getElementById("resetBtn").addEventListener("click", resetGame);
-
-/* ---------- New Year countdown (UK / GMT, midnight 1 Jan 2027) ---------- */
-const NY_TARGET = Date.UTC(2027, 0, 1, 0, 0, 0);
-const pad2 = n => String(n).padStart(2, "0");
-function nyParts(ms){
-  const s = Math.max(0, Math.floor(ms/1000));
-  return { d:Math.floor(s/86400), h:Math.floor(s%86400/3600),
-           m:Math.floor(s%3600/60), sec:s%60, done: ms <= 0 };
-}
-function nyText(){
-  const p = nyParts(NY_TARGET - Date.now());
-  return p.done ? "🎆 Happy New Year!" : `${p.d}d ${pad2(p.h)}:${pad2(p.m)}:${pad2(p.sec)}`;
-}
-function updateCountdown(){
-  const el = document.getElementById("nyCount");
-  if (!el) return;
-  el.textContent = nyText();
-  el.style.color = nyParts(NY_TARGET - Date.now()).done ? "var(--good)" : "var(--gold)";
-}
-setInterval(updateCountdown, 1000);
-updateCountdown();
-
-/* ---------- Main loop ---------- */
-let last = performance.now();
-function loop(now){
-  const dt = Math.min(0.05, (now-last)/1000); last = now;
-  update(dt); draw();
-  requestAnimationFrame(loop);
-}
-resetGame();
-renderUpgrades();
-requestAnimationFrame(loop);
 </script>
 </body>
 </html>
